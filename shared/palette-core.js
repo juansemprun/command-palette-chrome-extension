@@ -1,0 +1,1219 @@
+'use strict';
+
+(function attachCommandPaletteCore(globalScope) {
+  if (globalScope.CommandPaletteUI) return;
+
+  const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+  const MOD_KEY = IS_MAC ? '⌘' : 'Ctrl';
+  const ALT_KEY = IS_MAC ? '⌥' : 'Alt';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const ICON_PATHS = {
+    search: 'M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z',
+    close: 'M18 6L6 18M6 6l12 12',
+    globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 0c2.5 2.7 4 6.2 4 10s-1.5 7.3-4 10m0-20c-2.5 2.7-4 6.2-4 10s1.5 7.3 4 10M2.5 12h19',
+    moon: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
+    pin: 'M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4H7v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1v3.76z',
+    mute: 'M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6',
+    volume: 'M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14',
+    plus: 'M12 5v14M5 12h14',
+    copy: 'M9 9h10v10H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+    reload: 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5',
+    duplicate: 'M8 8h12v12H8zM4 16V4h12',
+    incognito: 'M3 11h18M5 11l2-6h10l2 6M8.5 16.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm7 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    arrowRight: 'M5 12h14M13 5l7 7-7 7',
+    trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',
+    sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z'
+  };
+
+  function createIcon(name) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', ICON_PATHS[name] || ICON_PATHS.globe);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function createKbdGroup(keys) {
+    const group = document.createElement('span');
+    group.className = 'cp-kbd-group';
+    for (const key of keys) {
+      const kbd = document.createElement('kbd');
+      kbd.className = 'cp-kbd';
+      kbd.textContent = key;
+      group.appendChild(kbd);
+    }
+    return group;
+  }
+
+  function formatDomain(url) {
+    if (!url) return '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'chrome:' || parsed.protocol === 'chrome-extension:') {
+        return `${parsed.protocol}//${parsed.hostname}${parsed.pathname === '/' ? '' : parsed.pathname}`;
+      }
+      return parsed.hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  }
+
+  function looksLikeUrl(input) {
+    const trimmed = input.trim();
+    if (!trimmed || /\s/.test(trimmed)) return false;
+    if (/^(https?:\/\/|chrome:\/\/|file:\/\/)/i.test(trimmed)) return true;
+    if (/^localhost(:\d+)?(\/.*)?$/i.test(trimmed)) return true;
+    if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?(\/.*)?$/.test(trimmed)) return true;
+    return /^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+([:/?#].*)?$/.test(trimmed);
+  }
+
+  function fuzzyScore(text, query) {
+    if (!query) return { score: 1, indices: [] };
+    const lowerText = (text || '').toLowerCase();
+    const lowerQuery = query.toLowerCase();
+
+    // Direct substring match gets highest priority
+    const directIdx = lowerText.indexOf(lowerQuery);
+    if (directIdx !== -1) {
+      const indices = [];
+      for (let i = 0; i < lowerQuery.length; i += 1) {
+        indices.push(directIdx + i);
+      }
+      let bonus = 120;
+      if (directIdx === 0) bonus += 60;
+      else if (/[\s\-_./]/.test(lowerText[directIdx - 1])) bonus += 35;
+      return { score: bonus - directIdx * 0.5, indices };
+    }
+
+    // Subsequence fuzzy match
+    let qi = 0;
+    let score = 0;
+    let consecutive = 0;
+    const indices = [];
+
+    for (let ti = 0; ti < lowerText.length && qi < lowerQuery.length; ti += 1) {
+      if (lowerText[ti] === lowerQuery[qi]) {
+        indices.push(ti);
+        consecutive += 1;
+        score += 10 + consecutive * 6;
+        if (ti === 0 || /[\s\-_./]/.test(lowerText[ti - 1])) {
+          score += 14;
+        }
+        qi += 1;
+      } else {
+        consecutive = 0;
+      }
+    }
+
+    if (qi < lowerQuery.length) return null;
+    return { score: Math.max(1, score - lowerText.length * 0.1), indices };
+  }
+
+  function renderHighlightedText(container, text, indices) {
+    container.textContent = '';
+    if (!indices || indices.length === 0) {
+      container.textContent = text;
+      return;
+    }
+
+    const indexSet = new Set(indices);
+    let buffer = '';
+    let inMatch = false;
+
+    const flush = () => {
+      if (!buffer) return;
+      if (inMatch) {
+        const mark = document.createElement('mark');
+        mark.className = 'cp-match';
+        mark.textContent = buffer;
+        container.appendChild(mark);
+      } else {
+        container.appendChild(document.createTextNode(buffer));
+      }
+      buffer = '';
+    };
+
+    for (let i = 0; i < text.length; i += 1) {
+      const isMatch = indexSet.has(i);
+      if (isMatch !== inMatch) {
+        flush();
+        inMatch = isMatch;
+      }
+      buffer += text[i];
+    }
+    flush();
+  }
+
+  const BUILTIN_COMMANDS = [
+    {
+      id: 'cmd-sleep-others',
+      title: 'Sleep All Other Tabs',
+      subtitle: 'Discard inactive, unpinned tabs to free memory',
+      keywords: 'sleep discard suspend memory freeze inactive tabs',
+      icon: 'moon',
+      action: 'SLEEP_OTHER_TABS'
+    },
+    {
+      id: 'cmd-new-tab',
+      title: 'New Tab',
+      subtitle: 'Open a blank tab in this window',
+      keywords: 'new open create blank tab',
+      icon: 'plus',
+      action: 'NEW_TAB'
+    },
+    {
+      id: 'cmd-close-current',
+      title: 'Close Current Tab',
+      subtitle: 'Close the active tab',
+      keywords: 'close remove exit tab',
+      icon: 'close',
+      action: 'CLOSE_TAB'
+    },
+    {
+      id: 'cmd-duplicate-current',
+      title: 'Duplicate Current Tab',
+      subtitle: 'Open a copy of the active tab',
+      keywords: 'duplicate clone copy tab',
+      icon: 'duplicate',
+      action: 'DUPLICATE_TAB'
+    },
+    {
+      id: 'cmd-reload-current',
+      title: 'Reload Current Tab',
+      subtitle: 'Refresh the active page',
+      keywords: 'reload refresh page tab',
+      icon: 'reload',
+      action: 'RELOAD_TAB'
+    },
+    {
+      id: 'cmd-pin-current',
+      title: 'Pin / Unpin Current Tab',
+      subtitle: 'Toggle pin state on the active tab',
+      keywords: 'pin unpin stick tab',
+      icon: 'pin',
+      action: 'TOGGLE_PIN'
+    },
+    {
+      id: 'cmd-mute-current',
+      title: 'Mute / Unmute Current Tab',
+      subtitle: 'Toggle audio on the active tab',
+      keywords: 'mute unmute audio sound silence tab',
+      icon: 'mute',
+      action: 'TOGGLE_MUTE'
+    },
+    {
+      id: 'cmd-copy-url',
+      title: 'Copy Current URL',
+      subtitle: 'Copy the active tab URL to clipboard',
+      keywords: 'copy url link clipboard address',
+      icon: 'copy',
+      action: 'COPY_CURRENT_URL'
+    },
+    {
+      id: 'cmd-new-incognito',
+      title: 'New Incognito Window',
+      subtitle: 'Open a private browsing window',
+      keywords: 'incognito private window new',
+      icon: 'incognito',
+      action: 'NEW_INCOGNITO'
+    }
+  ];
+
+  class CommandPaletteUI {
+    constructor({ container, onClose, mode = 'overlay' }) {
+      this.container = container;
+      this.onClose = onClose;
+      this.mode = mode;
+
+      this.tabs = [];
+      this.activeTabId = null;
+      this.query = '';
+      this.items = [];
+      this.selectedIndex = 0;
+
+      this.actionPanelOpen = false;
+      this.panelActions = [];
+      this.panelSelectedIndex = 0;
+
+      this.toastTimer = null;
+      this.dom = {};
+
+      this._buildDom();
+      this._bindEvents();
+    }
+
+    _buildDom() {
+      const win = document.createElement('div');
+      win.className = 'cp-window';
+      win.setAttribute('role', 'dialog');
+      win.setAttribute('aria-modal', 'true');
+      win.setAttribute('aria-label', 'Command Palette');
+
+      // Header
+      const header = document.createElement('div');
+      header.className = 'cp-header';
+
+      const searchIcon = document.createElement('span');
+      searchIcon.className = 'cp-search-icon';
+      searchIcon.appendChild(createIcon('search'));
+
+      const input = document.createElement('input');
+      input.className = 'cp-input';
+      input.type = 'text';
+      input.placeholder = 'Search tabs, commands, or enter a URL...';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('aria-label', 'Search tabs, commands, or URL');
+
+      const clearBtn = document.createElement('button');
+      clearBtn.className = 'cp-clear-btn';
+      clearBtn.type = 'button';
+      clearBtn.title = 'Clear search';
+      clearBtn.appendChild(createIcon('close'));
+
+      header.append(searchIcon, input, clearBtn);
+
+      // Results list
+      const list = document.createElement('div');
+      list.className = 'cp-list';
+      list.setAttribute('role', 'listbox');
+
+      // Action Panel (Cmd/Ctrl+K)
+      const actionPanel = document.createElement('div');
+      actionPanel.className = 'cp-action-panel';
+      actionPanel.setAttribute('role', 'menu');
+
+      // Footer
+      const footer = document.createElement('div');
+      footer.className = 'cp-footer';
+
+      const footerLeft = document.createElement('div');
+      footerLeft.className = 'cp-footer-left';
+
+      const brandDot = document.createElement('span');
+      brandDot.className = 'cp-brand-dot';
+
+      const statusSlot = document.createElement('span');
+      statusSlot.className = 'cp-status-text';
+
+      footerLeft.append(brandDot, statusSlot);
+
+      const footerRight = document.createElement('div');
+      footerRight.className = 'cp-footer-right';
+
+      const primaryBtn = document.createElement('button');
+      primaryBtn.className = 'cp-footer-action';
+      primaryBtn.type = 'button';
+
+      const primaryLabel = document.createElement('span');
+      primaryLabel.textContent = 'Switch to Tab';
+      primaryBtn.append(primaryLabel, createKbdGroup(['↵']));
+
+      const divider = document.createElement('span');
+      divider.className = 'cp-footer-divider';
+
+      const actionsBtn = document.createElement('button');
+      actionsBtn.className = 'cp-footer-action';
+      actionsBtn.type = 'button';
+
+      const actionsLabel = document.createElement('span');
+      actionsLabel.textContent = 'Actions';
+      actionsBtn.append(actionsLabel, createKbdGroup([MOD_KEY, 'K']));
+
+      footerRight.append(primaryBtn, divider, actionsBtn);
+      footer.append(footerLeft, footerRight);
+
+      win.append(header, list, actionPanel, footer);
+      this.container.appendChild(win);
+
+      this.dom = {
+        win,
+        input,
+        clearBtn,
+        list,
+        actionPanel,
+        footerLeft,
+        brandDot,
+        statusSlot,
+        primaryBtn,
+        primaryLabel,
+        actionsBtn
+      };
+    }
+
+    _bindEvents() {
+      const { win, input, clearBtn, primaryBtn, actionsBtn } = this.dom;
+
+      input.addEventListener('input', () => {
+        this.query = input.value;
+        clearBtn.classList.toggle('cp-visible', this.query.length > 0);
+        this.closeActionPanel();
+        this.selectedIndex = 0;
+        this._computeItems();
+        this._renderList();
+        this._updateFooter();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        this.query = '';
+        input.value = '';
+        clearBtn.classList.remove('cp-visible');
+        this.closeActionPanel();
+        this.selectedIndex = 0;
+        this._computeItems();
+        this._renderList();
+        this._updateFooter();
+        input.focus();
+      });
+
+      primaryBtn.addEventListener('click', () => {
+        this._runPrimaryAction();
+      });
+
+      actionsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleActionPanel();
+        input.focus();
+      });
+
+      win.addEventListener('click', (e) => {
+        if (this.actionPanelOpen && !this.dom.actionPanel.contains(e.target) && !actionsBtn.contains(e.target)) {
+          this.closeActionPanel();
+        }
+      });
+
+      this._onKeyDown = (e) => this._handleKeyDown(e);
+      win.addEventListener('keydown', this._onKeyDown, true);
+    }
+
+    async open() {
+      this.query = '';
+      this.dom.input.value = '';
+      this.dom.clearBtn.classList.remove('cp-visible');
+      this.selectedIndex = 0;
+      this.closeActionPanel();
+      await this.refreshTabs();
+      requestAnimationFrame(() => {
+        this.dom.input.focus();
+      });
+    }
+
+    async refreshTabs() {
+      try {
+        const res = await chrome.runtime.sendMessage({ type: 'GET_TABS' });
+        if (res?.ok) {
+          this.tabs = res.tabs || [];
+          this.activeTabId = res.activeTabId ?? null;
+        }
+      } catch (err) {
+        this.showToast(err?.message || 'Could not load tabs', true);
+      }
+
+      this._computeItems();
+      if (this.selectedIndex >= this.items.length) {
+        this.selectedIndex = Math.max(0, this.items.length - 1);
+      }
+      this._renderList();
+      this._updateFooter();
+    }
+
+    _computeItems() {
+      const q = this.query.trim();
+      const results = [];
+
+      // 1. Open Tabs
+      const scoredTabs = [];
+      for (const tab of this.tabs) {
+        const domain = formatDomain(tab.url);
+        if (!q) {
+          scoredTabs.push({
+            kind: 'tab',
+            id: `tab-${tab.id}`,
+            tab,
+            domain,
+            score: tab.active ? 1000 : tab.currentWindow ? 500 : 100,
+            titleIndices: [],
+            subtitleIndices: []
+          });
+        } else {
+          const titleMatch = fuzzyScore(tab.title, q);
+          const domainMatch = fuzzyScore(domain, q);
+          const urlMatch = fuzzyScore(tab.url, q);
+          const best = Math.max(
+            titleMatch ? titleMatch.score * 1.25 : 0,
+            domainMatch ? domainMatch.score * 1.1 : 0,
+            urlMatch ? urlMatch.score * 0.8 : 0
+          );
+          if (best > 0) {
+            scoredTabs.push({
+              kind: 'tab',
+              id: `tab-${tab.id}`,
+              tab,
+              domain,
+              score: best + (tab.currentWindow ? 12 : 0) + (tab.active ? 5 : 0),
+              titleIndices: titleMatch ? titleMatch.indices : [],
+              subtitleIndices: domainMatch ? domainMatch.indices : []
+            });
+          }
+        }
+      }
+
+      if (q) {
+        scoredTabs.sort((a, b) => b.score - a.score);
+      }
+
+      // 2. Built-in Commands
+      const scoredCommands = [];
+      for (const cmd of BUILTIN_COMMANDS) {
+        if (!q) {
+          scoredCommands.push({
+            kind: 'command',
+            id: cmd.id,
+            command: cmd,
+            score: 1,
+            titleIndices: []
+          });
+        } else {
+          const titleMatch = fuzzyScore(cmd.title, q);
+          const kwMatch = fuzzyScore(cmd.keywords, q);
+          const best = Math.max(
+            titleMatch ? titleMatch.score * 1.2 : 0,
+            kwMatch ? kwMatch.score * 0.85 : 0
+          );
+          if (best > 0) {
+            scoredCommands.push({
+              kind: 'command',
+              id: cmd.id,
+              command: cmd,
+              score: best,
+              titleIndices: titleMatch ? titleMatch.indices : []
+            });
+          }
+        }
+      }
+
+      if (q) {
+        scoredCommands.sort((a, b) => b.score - a.score);
+      }
+
+      // 3. Quick Navigate (when typing)
+      const navItems = [];
+      if (q) {
+        if (looksLikeUrl(q)) {
+          const displayUrl = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(q) ? q : `https://${q}`;
+          navItems.push({
+            kind: 'navigate',
+            id: 'nav-open-url',
+            title: `Open ${displayUrl}`,
+            subtitle: 'New tab (Shift+Enter for current tab)',
+            url: displayUrl,
+            icon: 'globe',
+            action: 'OPEN_URL'
+          });
+        }
+        navItems.push({
+          kind: 'navigate',
+          id: 'nav-search-web',
+          title: `Search Google for "${q}"`,
+          subtitle: 'Open search results in a new tab',
+          query: q,
+          icon: 'search',
+          action: 'SEARCH_WEB'
+        });
+      }
+
+      // Prioritize direct URL navigation if user explicitly typed a URL and no strong tab match
+      const urlAtTop = q && looksLikeUrl(q) && scoredTabs.length === 0;
+
+      if (urlAtTop) {
+        for (const item of navItems) {
+          results.push({ ...item, section: 'Quick Navigate' });
+        }
+      }
+
+      for (const item of scoredTabs) {
+        results.push({ ...item, section: `Open Tabs (${scoredTabs.length})` });
+      }
+
+      const visibleCommands = q ? scoredCommands : scoredCommands.slice(0, 6);
+      for (const item of visibleCommands) {
+        results.push({ ...item, section: 'Commands' });
+      }
+
+      if (!urlAtTop) {
+        for (const item of navItems) {
+          results.push({ ...item, section: 'Quick Navigate' });
+        }
+      }
+
+      this.items = results;
+    }
+
+    _renderList() {
+      const { list } = this.dom;
+      list.textContent = '';
+
+      if (this.items.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'cp-empty';
+        const title = document.createElement('div');
+        title.className = 'cp-empty-title';
+        title.textContent = 'No matching tabs or commands';
+        const hint = document.createElement('div');
+        hint.className = 'cp-empty-hint';
+        hint.textContent = 'Type a domain to open it or press Enter to search the web.';
+        empty.append(title, hint);
+        list.appendChild(empty);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      let lastSection = null;
+
+      this.items.forEach((item, index) => {
+        if (item.section !== lastSection) {
+          lastSection = item.section;
+          const label = document.createElement('div');
+          label.className = 'cp-section-label';
+          label.textContent = item.section;
+          fragment.appendChild(label);
+        }
+
+        const row = this._createRowElement(item, index);
+        fragment.appendChild(row);
+      });
+
+      list.appendChild(fragment);
+      this._scrollSelectedIntoView();
+    }
+
+    _createRowElement(item, index) {
+      const row = document.createElement('div');
+      row.className = 'cp-item';
+      row.dataset.index = String(index);
+      row.setAttribute('role', 'option');
+      if (index === this.selectedIndex) {
+        row.classList.add('cp-selected');
+        row.setAttribute('aria-selected', 'true');
+      }
+
+      // Icon
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'cp-item-icon';
+
+      if (item.kind === 'tab') {
+        if (item.tab.discarded) {
+          row.classList.add('cp-sleeping');
+        }
+        if (item.tab.favIconUrl && !item.tab.favIconUrl.startsWith('chrome://')) {
+          const img = document.createElement('img');
+          img.src = item.tab.favIconUrl;
+          img.alt = '';
+          img.addEventListener('error', () => {
+            iconWrap.textContent = '';
+            iconWrap.appendChild(createIcon('globe'));
+          });
+          iconWrap.appendChild(img);
+        } else {
+          iconWrap.appendChild(createIcon('globe'));
+        }
+      } else if (item.kind === 'command') {
+        iconWrap.classList.add('cp-icon-command');
+        iconWrap.appendChild(createIcon(item.command.icon));
+      } else {
+        iconWrap.classList.add('cp-icon-nav');
+        iconWrap.appendChild(createIcon(item.icon));
+      }
+
+      // Title + Subtitle
+      const main = document.createElement('div');
+      main.className = 'cp-item-main';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'cp-item-title';
+
+      const subtitleEl = document.createElement('span');
+      subtitleEl.className = 'cp-item-subtitle';
+
+      if (item.kind === 'tab') {
+        renderHighlightedText(titleEl, item.tab.title, item.titleIndices);
+        renderHighlightedText(subtitleEl, item.domain, item.subtitleIndices);
+      } else if (item.kind === 'command') {
+        renderHighlightedText(titleEl, item.command.title, item.titleIndices);
+        subtitleEl.textContent = item.command.subtitle;
+      } else {
+        titleEl.textContent = item.title;
+        subtitleEl.textContent = item.subtitle;
+      }
+
+      main.append(titleEl, subtitleEl);
+
+      // Meta (pills + hover quick actions)
+      const meta = document.createElement('div');
+      meta.className = 'cp-item-meta';
+
+      if (item.kind === 'tab') {
+        const { tab } = item;
+        if (tab.active) {
+          const pill = document.createElement('span');
+          pill.className = 'cp-pill cp-pill-active';
+          pill.textContent = 'Active';
+          meta.appendChild(pill);
+        }
+        if (tab.discarded) {
+          const pill = document.createElement('span');
+          pill.className = 'cp-pill cp-pill-sleep';
+          pill.textContent = 'Sleeping';
+          meta.appendChild(pill);
+        }
+        if (tab.pinned) {
+          const pill = document.createElement('span');
+          pill.className = 'cp-pill cp-pill-pin';
+          pill.textContent = 'Pinned';
+          meta.appendChild(pill);
+        }
+        if (tab.muted) {
+          const pill = document.createElement('span');
+          pill.className = 'cp-pill cp-pill-muted';
+          pill.textContent = 'Muted';
+          meta.appendChild(pill);
+        } else if (tab.audible) {
+          const pill = document.createElement('span');
+          pill.className = 'cp-pill cp-pill-audio';
+          pill.textContent = 'Playing';
+          meta.appendChild(pill);
+        }
+
+        // Subtle hover quick buttons
+        const quick = document.createElement('div');
+        quick.className = 'cp-quick-actions';
+
+        if (!tab.active && !tab.discarded) {
+          const sleepBtn = document.createElement('button');
+          sleepBtn.className = 'cp-quick-btn';
+          sleepBtn.type = 'button';
+          sleepBtn.title = `Put tab to sleep (${ALT_KEY}+S)`;
+          sleepBtn.appendChild(createIcon('moon'));
+          sleepBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this._executeTabAction('SLEEP_TAB', tab);
+          });
+          quick.appendChild(sleepBtn);
+        }
+
+        const pinBtn = document.createElement('button');
+        pinBtn.className = 'cp-quick-btn';
+        pinBtn.type = 'button';
+        pinBtn.title = `${tab.pinned ? 'Unpin' : 'Pin'} tab (${ALT_KEY}+P)`;
+        pinBtn.appendChild(createIcon('pin'));
+        pinBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._executeTabAction('TOGGLE_PIN', tab);
+        });
+        quick.appendChild(pinBtn);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'cp-quick-btn cp-quick-danger';
+        closeBtn.type = 'button';
+        closeBtn.title = `Close tab (${ALT_KEY}+W)`;
+        closeBtn.appendChild(createIcon('close'));
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._executeTabAction('CLOSE_TAB', tab, row);
+        });
+        quick.appendChild(closeBtn);
+
+        meta.appendChild(quick);
+      }
+
+      row.append(iconWrap, main, meta);
+
+      row.addEventListener('mouseenter', () => {
+        if (this.actionPanelOpen) return;
+        this._setSelectedIndex(index, false);
+      });
+
+      row.addEventListener('click', () => {
+        this._setSelectedIndex(index, false);
+        this._runPrimaryAction();
+      });
+
+      return row;
+    }
+
+    _setSelectedIndex(nextIndex, shouldScroll = true) {
+      if (this.items.length === 0) return;
+      const clamped = (nextIndex + this.items.length) % this.items.length;
+      if (clamped === this.selectedIndex) return;
+
+      const prevRow = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
+      if (prevRow) {
+        prevRow.classList.remove('cp-selected');
+        prevRow.removeAttribute('aria-selected');
+      }
+
+      this.selectedIndex = clamped;
+
+      const nextRow = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
+      if (nextRow) {
+        nextRow.classList.add('cp-selected');
+        nextRow.setAttribute('aria-selected', 'true');
+        if (shouldScroll) {
+          nextRow.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      this._updateFooter();
+    }
+
+    _scrollSelectedIntoView() {
+      const selectedRow = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
+      if (selectedRow) {
+        selectedRow.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    _getSelectedItem() {
+      return this.items[this.selectedIndex] || null;
+    }
+
+    _updateFooter() {
+      const item = this._getSelectedItem();
+      const { primaryLabel, statusSlot, actionsBtn } = this.dom;
+
+      if (!item) {
+        primaryLabel.textContent = 'Run';
+      } else if (item.kind === 'tab') {
+        primaryLabel.textContent = item.tab.active ? 'Stay on Tab' : 'Switch to Tab';
+      } else if (item.kind === 'command') {
+        primaryLabel.textContent = 'Run Command';
+      } else if (item.action === 'OPEN_URL') {
+        primaryLabel.textContent = 'Open URL';
+      } else {
+        primaryLabel.textContent = 'Search Google';
+      }
+
+      actionsBtn.classList.toggle('cp-active', this.actionPanelOpen);
+
+      if (!this.toastTimer) {
+        const sleepingCount = this.tabs.filter((t) => t.discarded).length;
+        statusSlot.textContent = sleepingCount > 0
+          ? `${this.tabs.length} tabs · ${sleepingCount} sleeping`
+          : `${this.tabs.length} open ${this.tabs.length === 1 ? 'tab' : 'tabs'}`;
+      }
+    }
+
+    showToast(message, isError = false) {
+      if (this.toastTimer) {
+        clearTimeout(this.toastTimer);
+        this.toastTimer = null;
+      }
+
+      const { footerLeft, brandDot, statusSlot } = this.dom;
+      const existingToast = footerLeft.querySelector('.cp-toast');
+      if (existingToast) existingToast.remove();
+
+      brandDot.style.display = 'none';
+      statusSlot.style.display = 'none';
+
+      const toast = document.createElement('span');
+      toast.className = isError ? 'cp-toast cp-toast-error' : 'cp-toast';
+      toast.textContent = message;
+      footerLeft.appendChild(toast);
+
+      this.toastTimer = setTimeout(() => {
+        toast.remove();
+        brandDot.style.display = '';
+        statusSlot.style.display = '';
+        this.toastTimer = null;
+        this._updateFooter();
+      }, 2200);
+    }
+
+    _getActionsForSelectedItem() {
+      const item = this._getSelectedItem();
+      if (!item) return [];
+
+      if (item.kind === 'tab') {
+        const { tab } = item;
+        return [
+          {
+            id: 'switch',
+            label: 'Switch to Tab',
+            icon: 'arrowRight',
+            shortcut: ['↵'],
+            run: () => this._executeTabAction('SWITCH_TAB', tab)
+          },
+          {
+            id: 'sleep',
+            label: tab.discarded ? 'Already Sleeping' : 'Put Tab to Sleep',
+            icon: 'moon',
+            shortcut: [ALT_KEY, 'S'],
+            disabled: tab.active || tab.discarded,
+            run: () => this._executeTabAction('SLEEP_TAB', tab)
+          },
+          {
+            id: 'pin',
+            label: tab.pinned ? 'Unpin Tab' : 'Pin Tab',
+            icon: 'pin',
+            shortcut: [ALT_KEY, 'P'],
+            run: () => this._executeTabAction('TOGGLE_PIN', tab)
+          },
+          {
+            id: 'mute',
+            label: tab.muted ? 'Unmute Tab' : 'Mute Tab',
+            icon: tab.muted ? 'volume' : 'mute',
+            shortcut: [ALT_KEY, 'M'],
+            run: () => this._executeTabAction('TOGGLE_MUTE', tab)
+          },
+          {
+            id: 'duplicate',
+            label: 'Duplicate Tab',
+            icon: 'duplicate',
+            run: () => this._executeTabAction('DUPLICATE_TAB', tab)
+          },
+          {
+            id: 'copy-url',
+            label: 'Copy Tab URL',
+            icon: 'copy',
+            run: () => this._copyUrl(tab.url)
+          },
+          {
+            id: 'close',
+            label: 'Close Tab',
+            icon: 'trash',
+            shortcut: [ALT_KEY, 'W'],
+            danger: true,
+            run: () => this._executeTabAction('CLOSE_TAB', tab)
+          }
+        ];
+      }
+
+      if (item.kind === 'command') {
+        return [
+          {
+            id: 'run-cmd',
+            label: `Run "${item.command.title}"`,
+            icon: item.command.icon,
+            shortcut: ['↵'],
+            run: () => this._runCommand(item.command)
+          }
+        ];
+      }
+
+      if (item.kind === 'navigate' && item.action === 'OPEN_URL') {
+        return [
+          {
+            id: 'open-new',
+            label: 'Open in New Tab',
+            icon: 'plus',
+            shortcut: ['↵'],
+            run: () => this._sendAction({ action: 'OPEN_URL', url: item.url, currentTab: false })
+          },
+          {
+            id: 'open-current',
+            label: 'Open in Current Tab',
+            icon: 'arrowRight',
+            shortcut: ['⇧', '↵'],
+            run: () => this._sendAction({ action: 'OPEN_URL', url: item.url, currentTab: true })
+          }
+        ];
+      }
+
+      return [
+        {
+          id: 'search-google',
+          label: 'Search Google in New Tab',
+          icon: 'search',
+          shortcut: ['↵'],
+          run: () => this._sendAction({ action: 'SEARCH_WEB', query: item.query })
+        }
+      ];
+    }
+
+    toggleActionPanel() {
+      if (this.actionPanelOpen) {
+        this.closeActionPanel();
+      } else {
+        this.openActionPanel();
+      }
+    }
+
+    openActionPanel() {
+      const actions = this._getActionsForSelectedItem();
+      if (actions.length === 0) return;
+
+      this.panelActions = actions;
+      this.panelSelectedIndex = actions.findIndex((a) => !a.disabled);
+      if (this.panelSelectedIndex === -1) this.panelSelectedIndex = 0;
+      this.actionPanelOpen = true;
+
+      this._renderActionPanel();
+      this.dom.actionPanel.classList.add('cp-panel-open');
+      this._updateFooter();
+    }
+
+    closeActionPanel() {
+      if (!this.actionPanelOpen) return;
+      this.actionPanelOpen = false;
+      this.dom.actionPanel.classList.remove('cp-panel-open');
+      this._updateFooter();
+    }
+
+    _renderActionPanel() {
+      const { actionPanel } = this.dom;
+      actionPanel.textContent = '';
+
+      const item = this._getSelectedItem();
+      const header = document.createElement('div');
+      header.className = 'cp-action-panel-header';
+      header.textContent = item?.kind === 'tab' ? item.tab.title : (item?.command?.title || item?.title || 'Actions');
+      actionPanel.appendChild(header);
+
+      this.panelActions.forEach((act, idx) => {
+        const row = document.createElement('div');
+        row.className = 'cp-action-row';
+        row.setAttribute('role', 'menuitem');
+        if (idx === this.panelSelectedIndex) row.classList.add('cp-action-selected');
+        if (act.danger) row.classList.add('cp-action-danger');
+        if (act.disabled) row.classList.add('cp-action-disabled');
+
+        const left = document.createElement('span');
+        left.className = 'cp-action-row-left';
+        left.appendChild(createIcon(act.icon));
+        const label = document.createElement('span');
+        label.textContent = act.label;
+        left.appendChild(label);
+
+        row.appendChild(left);
+
+        if (act.shortcut) {
+          row.appendChild(createKbdGroup(act.shortcut));
+        }
+
+        row.addEventListener('mouseenter', () => {
+          if (act.disabled) return;
+          this.panelSelectedIndex = idx;
+          this._renderActionPanelSelection();
+        });
+
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (act.disabled) return;
+          this.closeActionPanel();
+          act.run();
+        });
+
+        actionPanel.appendChild(row);
+      });
+    }
+
+    _renderActionPanelSelection() {
+      const rows = this.dom.actionPanel.querySelectorAll('.cp-action-row');
+      rows.forEach((row, idx) => {
+        row.classList.toggle('cp-action-selected', idx === this.panelSelectedIndex);
+      });
+    }
+
+    _moveActionPanelSelection(delta) {
+      const count = this.panelActions.length;
+      if (count === 0) return;
+      let next = this.panelSelectedIndex;
+      for (let i = 0; i < count; i += 1) {
+        next = (next + delta + count) % count;
+        if (!this.panelActions[next].disabled) {
+          this.panelSelectedIndex = next;
+          this._renderActionPanelSelection();
+          return;
+        }
+      }
+    }
+
+    async _copyUrl(url) {
+      if (!url) {
+        this.showToast('No URL to copy', true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        this.showToast('URL copied to clipboard');
+      } catch {
+        this.showToast('Could not access clipboard', true);
+      }
+    }
+
+    async _sendAction(payload) {
+      try {
+        const res = await chrome.runtime.sendMessage({
+          type: 'EXECUTE_ACTION',
+          ...payload
+        });
+        if (!res?.ok) {
+          this.showToast(res?.error || 'Action failed', true);
+          return res;
+        }
+        if (res.closePalette) {
+          this.onClose?.();
+          return res;
+        }
+        if (res.toast) {
+          this.showToast(res.toast);
+        }
+        await this.refreshTabs();
+        return res;
+      } catch (err) {
+        this.showToast(err?.message || 'Action failed', true);
+        return { ok: false };
+      }
+    }
+
+    async _executeTabAction(action, tab, rowEl = null) {
+      if (!tab) return;
+      if (action === 'SWITCH_TAB' && tab.active) {
+        this.onClose?.();
+        return;
+      }
+      if (action === 'CLOSE_TAB' && rowEl) {
+        rowEl.classList.add('cp-removing');
+        await new Promise((r) => setTimeout(r, 110));
+      }
+      await this._sendAction({ action, tabId: tab.id });
+    }
+
+    async _runCommand(command) {
+      if (command.action === 'COPY_CURRENT_URL') {
+        const activeTab = this.tabs.find((t) => t.active);
+        await this._copyUrl(activeTab?.url);
+        return;
+      }
+      await this._sendAction({ action: command.action });
+    }
+
+    async _runPrimaryAction(shiftKey = false) {
+      const item = this._getSelectedItem();
+      if (!item) return;
+
+      if (item.kind === 'tab') {
+        await this._executeTabAction('SWITCH_TAB', item.tab);
+      } else if (item.kind === 'command') {
+        await this._runCommand(item.command);
+      } else if (item.kind === 'navigate') {
+        if (item.action === 'OPEN_URL') {
+          await this._sendAction({ action: 'OPEN_URL', url: item.url, currentTab: shiftKey });
+        } else {
+          await this._sendAction({ action: 'SEARCH_WEB', query: item.query });
+        }
+      }
+    }
+
+    _handleKeyDown(e) {
+      // Prevent page shortcuts from hijacking keys while typing in palette
+      e.stopPropagation();
+
+      const key = e.key;
+      const lower = key.toLowerCase();
+      const mod = IS_MAC ? e.metaKey : e.ctrlKey;
+
+      // Cmd/Ctrl + K toggles Raycast Action Panel
+      if (mod && !e.shiftKey && !e.altKey && lower === 'k') {
+        e.preventDefault();
+        this.toggleActionPanel();
+        return;
+      }
+
+      // Escape: close Action Panel first, then palette
+      if (key === 'Escape') {
+        e.preventDefault();
+        if (this.actionPanelOpen) {
+          this.closeActionPanel();
+          this.dom.input.focus();
+        } else {
+          this.onClose?.();
+        }
+        return;
+      }
+
+      // Navigation when Action Panel is open
+      if (this.actionPanelOpen) {
+        if (key === 'ArrowDown' || (e.ctrlKey && lower === 'n')) {
+          e.preventDefault();
+          this._moveActionPanelSelection(1);
+          return;
+        }
+        if (key === 'ArrowUp' || (e.ctrlKey && lower === 'p')) {
+          e.preventDefault();
+          this._moveActionPanelSelection(-1);
+          return;
+        }
+        if (key === 'Enter') {
+          e.preventDefault();
+          const act = this.panelActions[this.panelSelectedIndex];
+          if (act && !act.disabled) {
+            this.closeActionPanel();
+            act.run();
+          }
+          return;
+        }
+        return;
+      }
+
+      // List navigation
+      if (key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && lower === 'n')) {
+        e.preventDefault();
+        this._setSelectedIndex(this.selectedIndex + 1, true);
+        return;
+      }
+
+      if (key === 'ArrowUp' || (e.ctrlKey && !e.metaKey && lower === 'p')) {
+        e.preventDefault();
+        this._setSelectedIndex(this.selectedIndex - 1, true);
+        return;
+      }
+
+      if (key === 'Enter') {
+        e.preventDefault();
+        this._runPrimaryAction(e.shiftKey);
+        return;
+      }
+
+      // Direct Tab Shortcuts (Alt+W, Alt+S, Alt+P, Alt+M)
+      if (e.altKey && !mod) {
+        const item = this._getSelectedItem();
+        if (item?.kind === 'tab') {
+          const code = e.code;
+          if (code === 'KeyW') {
+            e.preventDefault();
+            const row = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
+            this._executeTabAction('CLOSE_TAB', item.tab, row);
+            return;
+          }
+          if (code === 'KeyS') {
+            e.preventDefault();
+            this._executeTabAction('SLEEP_TAB', item.tab);
+            return;
+          }
+          if (code === 'KeyP') {
+            e.preventDefault();
+            this._executeTabAction('TOGGLE_PIN', item.tab);
+            return;
+          }
+          if (code === 'KeyM') {
+            e.preventDefault();
+            this._executeTabAction('TOGGLE_MUTE', item.tab);
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  globalScope.CommandPaletteUI = CommandPaletteUI;
+})(globalThis);
