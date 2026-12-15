@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Command Palette",
+  "version": "0.1.0",
+  "description": "Raycast-inspired command palette for Chrome to quickly switch, open, close, and sleep tabs.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Open Command Palette (Ctrl+Shift+K / Cmd+Shift+K)",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+K",
+        "mac": "Command+Shift+K"
+      },
+      "description": "Toggle Command Palette"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "shared/palette.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}
