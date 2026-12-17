@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Palette — Interactive Architecture Playground</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --bg-elevated: #151821;
+      --surface: #1a1e29;
+      --surface-2: #222736;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --text: #f4f5f7;
+      --text-secondary: rgba(244, 245, 247, 0.64);
+      --text-muted: rgba(244, 245, 247, 0.42);
+      --coral: #ff6363;
+      --coral-soft: rgba(255, 99, 99, 0.15);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.15);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at 20% 0%, #1a1d2c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 32px 20px 64px;
+    }
+
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #ff8585;
+      background: var(--coral-soft);
+      border: 1px solid rgba(255, 99, 99, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 10px var(--coral);
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .nav-tab {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--coral);
+      box-shadow: 0 0 0 1px rgba(255, 99, 99, 0.25), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    .panel {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    .panel.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scenario-btn {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scenario-btn:hover { color: var(--text); }
+
+    .scenario-btn.active {
+      background: var(--blue-soft);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: #2b3145;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--coral-soft);
+      color: #ff9494;
+      border-color: rgba(255, 99, 99, 0.45);
+    }
+
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .step-chip {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .step-chip .num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .step-chip .lbl {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .step-chip.done {
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+
+    .step-chip.done .num { color: var(--green); }
+
+    .step-chip.current {
+      background: var(--surface-2);
+      border-color: var(--coral);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -8px rgba(255, 99, 99, 0.35);
+    }
+
+    .step-chip.current .num { color: #ff8585; }
+    .step-chip.current .lbl { color: var(--text); }
+
+    /* Visual Stage Nodes */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .stage-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .node-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      opacity: 0.42;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .node-card.visited {
+      opacity: 0.82;
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .node-card.active {
+      opacity: 1;
+      background: var(--surface-2);
+      border-color: var(--coral);
+      box-shadow: 0 0 0 1px rgba(255, 99, 99, 0.3), 0 14px 30px -10px rgba(0, 0, 0, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .node-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+    }
+
+    .node-card.active .node-tag {
+      background: var(--coral-soft);
+      color: #ff8585;
+    }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .node-file {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .inspector {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      background: #10131a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .inspector { grid-template-columns: 1fr; }
+    }
+
+    .inspector h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .inspector p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .file-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--purple-soft);
+      color: #d8b4fe;
+      border: 1px solid rgba(192, 132, 252, 0.3);
+    }
+
+    pre {
+      background: #0a0c10;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    /* Shadow DOM Simulator */
+    .shadow-lab {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .shadow-lab { grid-template-columns: 1fr; }
+    }
+
+    .stack-tower {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stack-layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .stack-layer.top-host {
+      background: rgba(255, 99, 99, 0.11);
+      border-color: var(--coral);
+      box-shadow: 0 8px 24px -8px rgba(255, 99, 99, 0.35);
+    }
+
+    .z-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .mock-preview-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .shield-banner {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .shield-banner.protected {
+      background: var(--green-soft);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+
+    .shield-banner.broken {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    .mini-palette {
+      background: rgba(20, 22, 29, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .mini-palette input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .mini-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+    }
+
+    /* Hostile CSS simulation when Shadow DOM shield is turned OFF */
+    .mini-palette.leaked {
+      font-family: "Times New Roman", Georgia, serif !important;
+      background: #fef08a !important;
+      color: #1e3a8a !important;
+      letter-spacing: 2px;
+      border: 4px dashed #2563eb !important;
+    }
+
+    .mini-palette.leaked input {
+      font-family: "Comic Sans MS", cursive, serif !important;
+      font-size: 20px !important;
+      background: #ffffff !important;
+      color: #dc2626 !important;
+      padding: 18px !important;
+    }
+
+    .mini-palette.leaked .mini-row {
+      background: #bfdbfe !important;
+      color: #1e3a8a !important;
+      font-size: 19px !important;
+    }
+
+    .mini-palette.leaked .mini-btn {
+      background: #2563eb !important;
+      color: yellow !important;
+      padding: 14px 22px !important;
+      font-size: 16px !important;
+      text-transform: uppercase;
+    }
+
+    /* SVG Gallery & Decisions */
+    .svg-card {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .svg-card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .svg-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .dec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .dec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+
+    .dec-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: var(--green-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .dec-card h4 {
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .dec-card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="brand-pill"><span class="brand-dot"></span> COMMAND PALETTE · ARCHITECTURE PLAYGROUND</div>
+        <h1>How the Extension Works</h1>
+        <p class="subtitle">Interactive step-by-step walkthrough of on-demand injection, Shadow DOM isolation, message passing, and active decisions.</p>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="trigger">1 · On-Demand Trigger &amp; Fallback</button>
+      <button class="nav-tab" data-tab="shadow">2 · Shadow DOM &amp; z-index Lab</button>
+      <button class="nav-tab" data-tab="messages">3 · Shared Core &amp; Message Loop</button>
+      <button class="nav-tab" data-tab="gallery">4 · Animated SVGs &amp; Decisions (DEC-001..007)</button>
+    </nav>
+
+    <!-- TAB 1: ON-DEMAND TRIGGER -->
+    <section id="tab-trigger" class="panel active">
+      <div class="toolbar">
+        <div class="pill-group" id="trigger-scenarios">
+          <button class="scenario-btn active" data-scenario="first">Path A: 1st Press on Web Tab</button>
+          <button class="scenario-btn" data-scenario="repeat">Path B: 2nd+ Press on Same Tab</button>
+          <button class="scenario-btn" data-scenario="restricted">Path C: Restricted chrome:// Tab</button>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn" id="trig-prev">◀ Prev</button>
+          <button class="ctrl-btn primary" id="trig-play">▶ Auto-Play</button>
+          <button class="ctrl-btn" id="trig-next">Next ▶</button>
+        </div>
+      </div>
+
+      <div class="stepper" id="trig-stepper"></div>
+      <div class="stage-grid" id="trig-nodes"></div>
+
+      <div class="inspector">
+        <div>
+          <span class="file-badge" id="trig-file">manifest.json</span>
+          <h3 id="trig-title" style="margin-top:8px;"></h3>
+          <p id="trig-desc"></p>
+        </div>
+        <pre id="trig-code"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHADOW DOM & Z-INDEX LAB -->
+    <section id="tab-shadow" class="panel">
+      <div class="toolbar">
+        <div style="font-size:13px;color:var(--text-secondary);">
+          Test why <code>attachShadow({ mode: 'open' })</code> + <code>all: initial</code> + <code>z-index: 2147483647</code> protect the UI:
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn primary" id="toggle-shield-btn">Shield: ON (Shadow DOM Active)</button>
+        </div>
+      </div>
+
+      <div class="shadow-lab">
+        <div class="stack-tower">
+          <div class="stack-layer top-host">
+            <div>
+              <strong style="font-size:13px;color:#ff9494;">#command-palette-ext-host</strong>
+              <div style="font-size:11.5px;color:var(--text-secondary);">Max 32-bit signed integer (2³¹ − 1) · Always on top</div>
+            </div>
+            <span class="z-pill" style="color:#ff9494;border-color:rgba(255,99,99,0.4);">z: 2147483647</span>
+          </div>
+          <div class="stack-layer">
+            <div>
+              <strong style="font-size:13px;">Host Site Modal / Cookie Wall</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">Typical high z-index site overlay</div>
+            </div>
+            <span class="z-pill">z: 9999</span>
+          </div>
+          <div class="stack-layer">
+            <div>
+              <strong style="font-size:13px;">Host Sticky Header / Dropdown</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">Fixed navigation bar</div>
+            </div>
+            <span class="z-pill">z: 100</span>
+          </div>
+          <div class="stack-layer">
+            <div>
+              <strong style="font-size:13px;">Host Page &lt;body&gt; + Aggressive CSS</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);"><code>button { background: blue !important; padding: 14px }</code></div>
+            </div>
+            <span class="z-pill">z: 0</span>
+          </div>
+        </div>
+
+        <div class="mock-preview-box">
+          <div id="shield-status" class="shield-banner protected">
+            <span>✓ SHADOW ROOT BOUNDARY ACTIVE</span>
+            <span>all: initial + palette.css isolated</span>
+          </div>
+          <div id="mock-palette" class="mini-palette">
+            <input type="text" value="sleep other" readonly aria-label="Mock Command Palette Search">
+            <div class="mini-row">
+              <span>🌙 <strong>Sleep All Other Tabs</strong></span>
+              <span style="font-family:var(--mono);font-size:11px;opacity:0.75;">Command</span>
+            </div>
+            <div class="mini-footer">
+              <span>8 open tabs · 2 sleeping</span>
+              <div>
+                <button class="mini-btn" type="button">Run ↵</button>
+                <button class="mini-btn" type="button">Actions ⌘K</button>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;">
+            Toggle the shield button above to see what a hostile webpage stylesheet (<code>!important</code> button overrides, serif fonts, giant inputs) would do to an injected palette without Shadow DOM + <code>all: initial</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="inspector">
+        <div>
+          <span class="file-badge">content/overlay.js · DEC-004</span>
+          <h3 style="margin-top:8px;">Four Layers of In-Page Isolation</h3>
+          <p>1. <code>z-index: 2147483647</code> places the fixed container above every valid 32-bit CSS stacking layer.<br>
+             2. <code>hostEl.style.all = 'initial'</code> blocks inherited properties (font, line-height, color) at the host boundary.<br>
+             3. <code>attachShadow({ mode: 'open' })</code> scopes <code>shared/palette.css</code> strictly inside the shadow tree.<br>
+             4. <code>e.stopPropagation()</code> on <code>keydown</code> blocks host hotkeys while typing, and <code>previouslyFocused.focus()</code> restores page focus on close.</p>
+        </div>
+        <pre>hostEl = document.createElement('div');
+hostEl.id = 'command-palette-ext-host';
+hostEl.style.all = 'initial';
+hostEl.style.position = 'fixed';
+hostEl.style.inset = '0';
+hostEl.style.zIndex = '2147483647'; // 2^31 - 1
+shadowRoot = hostEl.attachShadow({ mode: 'open' });</pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: MESSAGE PASSING LOOP -->
+    <section id="tab-messages" class="panel">
+      <div class="toolbar">
+        <div class="pill-group" id="msg-scenarios">
+          <button class="scenario-btn active" data-msg="get_tabs">Open → GET_TABS</button>
+          <button class="scenario-btn" data-msg="sleep_tab">Alt+S → SLEEP_TAB</button>
+          <button class="scenario-btn" data-msg="switch_tab">Enter → SWITCH_TAB</button>
+          <button class="scenario-btn" data-msg="open_url">URL → OPEN_URL</button>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn" id="msg-prev">◀ Prev</button>
+          <button class="ctrl-btn primary" id="msg-play">▶ Auto-Play</button>
+          <button class="ctrl-btn" id="msg-next">Next ▶</button>
+        </div>
+      </div>
+
+      <div class="stepper" id="msg-stepper"></div>
+      <div class="stage-grid" id="msg-nodes"></div>
+
+      <div class="inspector">
+        <div>
+          <span class="file-badge" id="msg-file">shared/palette-core.js</span>
+          <h3 id="msg-title" style="margin-top:8px;"></h3>
+          <p id="msg-desc"></p>
+        </div>
+        <pre id="msg-code"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: SVG GALLERY & DECISIONS -->
+    <section id="tab-gallery" class="panel">
+      <h2 style="font-size:18px;margin-bottom:6px;">Active Architectural Decisions (DEC-001 – DEC-007)</h2>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Canonical details live in <code>docs/decisions.md</code> and active rules are auto-loaded via <code>AGENTS.md</code>.</p>
+
+      <div class="dec-grid">
+        <div class="dec-card">
+          <span class="dec-id">DEC-001 · Accepted</span>
+          <h4>Zero-Build Vanilla JS &amp; CSS</h4>
+          <p>No bundler or runtime npm dependencies; folder loads directly as an unpacked MV3 extension.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-002 · Accepted</span>
+          <h4>On-Demand Injection &amp; Minimal Permissions</h4>
+          <p>Uses <code>tabs</code> + <code>activeTab</code> + <code>scripting</code> with zero static <code>content_scripts</code> or <code>&lt;all_urls&gt;</code> access.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-003 · Accepted</span>
+          <h4>Hybrid Restricted-Page Fallback</h4>
+          <p>Automatically falls back to <code>chrome.action.openPopup</code> or a centered popup window on <code>chrome://</code> &amp; Web Store tabs.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-004 · Accepted</span>
+          <h4>Isolated Shadow DOM &amp; Max z-index</h4>
+          <p>Mounts inside <code>#command-palette-ext-host</code> with <code>all: initial</code> and <code>z-index: 2147483647</code>.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-005 · Accepted</span>
+          <h4>Single Shared CommandPaletteUI Core</h4>
+          <p>One UI engine in <code>shared/palette-core.js</code> powers both overlay mode and popup mode identically.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-006 · Accepted</span>
+          <h4>Native Tab Sleep via chrome.tabs.discard</h4>
+          <p>Preserves tab history/URLs natively while protecting active, pinned, and audible tabs in bulk sleep.</p>
+        </div>
+        <div class="dec-card">
+          <span class="dec-id">DEC-007 · Accepted</span>
+          <h4>Two-Layer Shared Memory &amp; Skill</h4>
+          <p>Pairs a lean <code>AGENTS.md</code> with an indexed <code>docs/decisions.md</code> maintained via the <code>record-decision</code> skill.</p>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:28px 0 22px;">
+      <h2 style="font-size:18px;margin-bottom:14px;">Standalone Animated Architecture SVGs</h2>
+
+      <div class="svg-card">
+        <h3>1. On-Demand Trigger &amp; Hybrid Fallback Lifecycle</h3>
+        <img src="./assets/01-on-demand-trigger.svg" alt="On-Demand Trigger Lifecycle">
+      </div>
+      <div class="svg-card">
+        <h3>2. Shadow DOM Style Isolation &amp; Max z-index Stacking</h3>
+        <img src="./assets/02-shadow-dom-isolation.svg" alt="Shadow DOM Isolation">
+      </div>
+      <div class="svg-card">
+        <h3>3. Shared UI Core &amp; Message-Passing Action Loop</h3>
+        <img src="./assets/03-shared-core-message-loop.svg" alt="Shared Core Message Loop">
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Top-level Tab Switching
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Reusable Step Player Engine
+    function createFlowPlayer(config) {
+      let scenarioKey = config.initialScenario;
+      let stepIndex = 0;
+      let timer = null;
+
+      const stepperEl = document.getElementById(config.stepperId);
+      const nodesEl = document.getElementById(config.nodesId);
+      const fileEl = document.getElementById(config.fileId);
+      const titleEl = document.getElementById(config.titleId);
+      const descEl = document.getElementById(config.descId);
+      const codeEl = document.getElementById(config.codeId);
+      const playBtn = document.getElementById(config.playId);
+
+      function stopAuto() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          playBtn.textContent = '▶ Auto-Play';
+        }
+      }
+
+      function render() {
+        const scenario = config.scenarios[scenarioKey];
+        const steps = scenario.steps;
+        const step = steps[stepIndex];
+
+        stepperEl.innerHTML = '';
+        steps.forEach((s, idx) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'step-chip' + (idx === stepIndex ? ' current' : (idx < stepIndex ? ' done' : ''));
+          chip.innerHTML = `<span class="num">STEP ${idx + 1}</span><span class="lbl">${s.short}</span>`;
+          chip.addEventListener('click', () => {
+            stopAuto();
+            stepIndex = idx;
+            render();
+          });
+          stepperEl.appendChild(chip);
+        });
+
+        nodesEl.innerHTML = '';
+        scenario.nodes.forEach((n, idx) => {
+          const card = document.createElement('div');
+          const cls = idx === step.node ? 'node-card active' : (idx < step.node ? 'node-card visited' : 'node-card');
+          card.className = cls;
+          card.innerHTML = `
+            <span class="node-tag">${n.tag}</span>
+            <div class="node-title">${n.title}</div>
+            <div class="node-file">${n.file}</div>
+            <div class="node-desc">${n.desc}</div>
+          `;
+          nodesEl.appendChild(card);
+        });
+
+        fileEl.textContent = step.file;
+        titleEl.textContent = step.title;
+        descEl.textContent = step.desc;
+        codeEl.textContent = step.code;
+      }
+
+      document.querySelectorAll(`#${config.scenarioGroupId} .scenario-btn`).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAuto();
+          document.querySelectorAll(`#${config.scenarioGroupId} .scenario-btn`).forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          scenarioKey = btn.dataset[config.dataAttr];
+          stepIndex = 0;
+          render();
+        });
+      });
+
+      document.getElementById(config.prevId).addEventListener('click', () => {
+        stopAuto();
+        const len = config.scenarios[scenarioKey].steps.length;
+        stepIndex = (stepIndex - 1 + len) % len;
+        render();
+      });
+
+      document.getElementById(config.nextId).addEventListener('click', () => {
+        stopAuto();
+        const len = config.scenarios[scenarioKey].steps.length;
+        stepIndex = (stepIndex + 1) % len;
+        render();
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (timer) {
+          stopAuto();
+          return;
+        }
+        playBtn.textContent = '⏸ Pause';
+        timer = setInterval(() => {
+          const len = config.scenarios[scenarioKey].steps.length;
+          stepIndex = (stepIndex + 1) % len;
+          render();
+        }, 2200);
+      });
+
+      render();
+    }
+
+    // Initialize Tab 1: On-Demand Trigger Scenarios
+    createFlowPlayer({
+      initialScenario: 'first',
+      scenarioGroupId: 'trigger-scenarios',
+      dataAttr: 'scenario',
+      stepperId: 'trig-stepper',
+      nodesId: 'trig-nodes',
+      fileId: 'trig-file',
+      titleId: 'trig-title',
+      descId: 'trig-desc',
+      codeId: 'trig-code',
+      prevId: 'trig-prev',
+      nextId: 'trig-next',
+      playId: 'trig-play',
+      scenarios: {
+        first: {
+          nodes: [
+            { tag: '01 · BROWSER', title: 'Shortcut Pressed', file: 'manifest.json', desc: 'Chrome catches Ctrl/Cmd+Shift+K before the webpage.' },
+            { tag: '02 · WORKER', title: 'Action Wakeup', file: 'service-worker.js', desc: 'Wakes background worker and checks URL.' },
+            { tag: '03 · INJECT', title: 'On-Demand Inject', file: 'chrome.scripting', desc: 'Injects palette-core.js + overlay.js once.' },
+            { tag: '04 · MOUNT', title: 'Shadow DOM Open', file: 'content/overlay.js', desc: 'Mounts #shadow-root overlay & focuses input.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: '0 KB Idle → Shortcut',
+              file: 'manifest.json (lines 27–35)',
+              title: '1. Chrome intercepts _execute_action at browser level',
+              desc: 'Before you press the shortcut, 0 bytes of extension JS exist on the page. Chrome itself listens for _execute_action and grants temporary activeTab permission.',
+              code: `"commands": {\n  "_execute_action": {\n    "suggested_key": { "default": "Ctrl+Shift+K", "mac": "Command+Shift+K" }\n  }\n}`
+            },
+            {
+              node: 1,
+              short: 'Wake Service Worker',
+              file: 'background/service-worker.js (lines 71–83)',
+              title: '2. Service worker wakes and pings the tab',
+              desc: 'isInjectableUrl("https://github.com/...") is true. It tries sending TOGGLE_PALETTE first—which rejects because this tab has never opened the palette yet.',
+              code: `chrome.action.onClicked.addListener(async (tab) => {\n  await toggleOverlayOnTab(tab);\n});\n// Fast-path sendMessage throws -> proceeds to injection`
+            },
+            {
+              node: 2,
+              short: 'Lazy executeScript',
+              file: 'background/service-worker.js (lines 85–90)',
+              title: '3. Programmatic injection into this tab only',
+              desc: 'chrome.scripting.executeScript loads shared/palette-core.js and content/overlay.js on demand, then sends TOGGLE_PALETTE.',
+              code: `await chrome.scripting.executeScript({\n  target: { tabId: tab.id },\n  files: ['shared/palette-core.js', 'content/overlay.js']\n});\nawait chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE' });`
+            },
+            {
+              node: 3,
+              short: 'Mount Shadow Overlay',
+              file: 'content/overlay.js (lines 17–86)',
+              title: '4. Isolated Shadow DOM host mounts & animates open',
+              desc: 'overlay.js attaches #command-palette-ext-host (z-index: 2147483647), waits for shared/palette.css, fetches open tabs, and focuses the search bar.',
+              code: `shadowRoot = hostEl.attachShadow({ mode: 'open' });\nshadowRoot.append(link, backdropEl);\nawait paletteUI.open();`
+            }
+          ]
+        },
+        repeat: {
+          nodes: [
+            { tag: '01 · BROWSER', title: 'Shortcut Pressed', file: 'manifest.json', desc: 'Chrome catches Ctrl/Cmd+Shift+K.' },
+            { tag: '02 · WORKER', title: 'Fast-Path Ping', file: 'service-worker.js', desc: 'Sends TOGGLE_PALETTE to active tab.' },
+            { tag: '03 · HIT', title: 'Listener Alive', file: 'content/overlay.js', desc: 'Existing listener receives message immediately.' },
+            { tag: '04 · TOGGLE', title: 'Instant Open/Close', file: 'shared/palette-core.js', desc: 'Zero re-injection; refreshes tabs & focuses.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'Shortcut Pressed',
+              file: 'manifest.json',
+              title: '1. User triggers Ctrl+Shift+K / Cmd+Shift+K again',
+              desc: 'Chrome fires chrome.action.onClicked for the active tab.',
+              code: `// Triggered on a tab where overlay.js was already injected earlier`
+            },
+            {
+              node: 1,
+              short: 'Fast-Path sendMessage',
+              file: 'background/service-worker.js (lines 78–81)',
+              title: '2. Fast-path message succeeds on first try',
+              desc: 'toggleOverlayOnTab sends TOGGLE_PALETTE. Because overlay.js is already listening in the tab, sendMessage resolves immediately and returns early!',
+              code: `try {\n  await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE' });\n  return; // <-- Returns here! Zero executeScript call\n} catch { ... }`
+            },
+            {
+              node: 3,
+              short: 'Instant Toggle',
+              file: 'content/overlay.js (lines 121–133)',
+              title: '3. Overlay toggles open or closed in ~0 ms',
+              desc: 'If closed, it refreshes the live tab list and animates open; if already open, it animates closed and restores focus to previouslyFocused.',
+              code: `if (isOpen && !isAnimatingClose) {\n  closeOverlay();\n} else {\n  await openOverlay();\n}`
+            }
+          ]
+        },
+        restricted: {
+          nodes: [
+            { tag: '01 · BROWSER', title: 'Shortcut on chrome://', file: 'manifest.json', desc: 'User triggers shortcut on a restricted tab.' },
+            { tag: '02 · GUARD', title: 'URL Check False', file: 'service-worker.js', desc: 'isInjectableUrl("chrome://extensions") -> false.' },
+            { tag: '03 · FALLBACK', title: 'openFallbackPalette', file: 'chrome.action', desc: 'Calls openPopup() or centered window fallback.' },
+            { tag: '04 · POPUP UI', title: 'popup/popup.html', file: 'shared/palette-core.js', desc: 'Runs exact same CommandPaletteUI in popup mode.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'Trigger on chrome://',
+              file: 'background/service-worker.js (lines 3–21)',
+              title: '1. Triggered on a browser-restricted page',
+              desc: 'Pages like chrome://extensions, New Tab, devtools://, and Chrome Web Store forbid content script injection.',
+              code: `const RESTRICTED_PREFIXES = [\n  'chrome://', 'chrome-extension://', 'edge://', 'about:',\n  'https://chromewebstore.google.com'\n];`
+            },
+            {
+              node: 1,
+              short: 'isInjectableUrl → false',
+              file: 'background/service-worker.js (lines 71–75)',
+              title: '2. Guard skips executeScript immediately',
+              desc: 'isInjectableUrl returns false, routing straight to openFallbackPalette(tab) without throwing injection errors.',
+              code: `if (!tab?.id || !isInjectableUrl(tab.url)) {\n  await openFallbackPalette(tab);\n  return;\n}`
+            },
+            {
+              node: 2,
+              short: 'Open Native Popup',
+              file: 'background/service-worker.js (lines 27–35)',
+              title: '3. Opens extension popup (or centered 660×500 window)',
+              desc: 'Temporarily sets popup/popup.html on the tab, calls chrome.action.openPopup(), then clears the override after 400 ms so future clicks on normal tabs still fire onClicked.',
+              code: `await chrome.action.setPopup({ tabId: tab.id, popup: 'popup/popup.html' });\nawait chrome.action.openPopup({ windowId });\nsetTimeout(() => chrome.action.setPopup({ tabId: tab.id, popup: '' }), 400);`
+            },
+            {
+              node: 3,
+              short: 'Identical Shared UI',
+              file: 'popup/popup.js (lines 12–18)',
+              title: '4. popup.js mounts the exact same CommandPaletteUI',
+              desc: 'Every fuzzy search feature, tab sleep shortcut, and Action Panel option works identically on restricted tabs.',
+              code: `const ui = new globalThis.CommandPaletteUI({\n  container,\n  mode: 'popup',\n  onClose: () => window.close()\n});`
+            }
+          ]
+        }
+      }
+    });
+
+    // Tab 2: Shadow DOM Shield Toggle
+    const shieldBtn = document.getElementById('toggle-shield-btn');
+    const shieldStatus = document.getElementById('shield-status');
+    const mockPalette = document.getElementById('mock-palette');
+    let shieldOn = true;
+
+    shieldBtn.addEventListener('click', () => {
+      shieldOn = !shieldOn;
+      if (shieldOn) {
+        shieldBtn.textContent = 'Shield: ON (Shadow DOM Active)';
+        shieldStatus.className = 'shield-banner protected';
+        shieldStatus.innerHTML = '<span>✓ SHADOW ROOT BOUNDARY ACTIVE</span><span>all: initial + palette.css isolated</span>';
+        mockPalette.classList.remove('leaked');
+      } else {
+        shieldBtn.textContent = 'Shield: OFF (Simulating Raw DOM Injection)';
+        shieldStatus.className = 'shield-banner broken';
+        shieldStatus.innerHTML = '<span>✕ NO SHADOW DOM</span><span>Host page !important CSS &amp; fonts leaked in!</span>';
+        mockPalette.classList.add('leaked');
+      }
+    });
+
+    // Initialize Tab 3: Message-Passing Loop Scenarios
+    createFlowPlayer({
+      initialScenario: 'get_tabs',
+      scenarioGroupId: 'msg-scenarios',
+      dataAttr: 'msg',
+      stepperId: 'msg-stepper',
+      nodesId: 'msg-nodes',
+      fileId: 'msg-file',
+      titleId: 'msg-title',
+      descId: 'msg-desc',
+      codeId: 'msg-code',
+      prevId: 'msg-prev',
+      nextId: 'msg-next',
+      playId: 'msg-play',
+      scenarios: {
+        get_tabs: {
+          nodes: [
+            { tag: '01 · UI OPEN', title: 'paletteUI.open()', file: 'shared/palette-core.js', desc: 'Overlay or popup opens and requests tabs.' },
+            { tag: '02 · IPC', title: 'runtime.sendMessage', file: 'GET_TABS', desc: 'Sends async message to service worker.' },
+            { tag: '03 · BROKER', title: 'listTabs(sender)', file: 'service-worker.js', desc: 'Queries all windows & sorts active first.' },
+            { tag: '04 · RENDER', title: 'Render & Status', file: 'shared/palette-core.js', desc: 'Renders rows, pills & sleeping count.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'UI Calls refreshTabs()',
+              file: 'shared/palette-core.js (lines 409–415)',
+              title: '1. CommandPaletteUI requests current browser tabs',
+              desc: 'Whether mounted inside Shadow DOM or popup.html, open() calls refreshTabs() over chrome.runtime.sendMessage.',
+              code: `const res = await chrome.runtime.sendMessage({ type: 'GET_TABS' });`
+            },
+            {
+              node: 2,
+              short: 'Worker Queries Chrome',
+              file: 'background/service-worker.js (lines 146–161)',
+              title: '2. Service worker serializes & sorts all open tabs',
+              desc: 'Queries chrome.tabs.query({}), strips any standalone extension popup tab, tags active/pinned/discarded/audible/muted flags, and sorts active -> current window -> tab index.',
+              code: `const allTabs = await chrome.tabs.query({});\n// Returns { ok: true, tabs, activeTabId, currentWindowId }`
+            },
+            {
+              node: 3,
+              short: 'Render Fuzzy List',
+              file: 'shared/palette-core.js (lines 560–607)',
+              title: '3. UI renders Open Tabs, Commands, and footer counts',
+              desc: 'Builds status pills (Active, Sleeping, Pinned, Playing, Muted) and updates the footer ("12 tabs · 3 sleeping").',
+              code: `statusSlot.textContent = \`\${this.tabs.length} tabs · \${sleepingCount} sleeping\`;`
+            }
+          ]
+        },
+        sleep_tab: {
+          nodes: [
+            { tag: '01 · SHORTCUT', title: 'Alt+S / Action Panel', file: 'shared/palette-core.js', desc: 'User triggers Sleep on highlighted tab.' },
+            { tag: '02 · IPC', title: 'EXECUTE_ACTION', file: 'SLEEP_TAB', desc: 'Sends target tabId to background.' },
+            { tag: '03 · DISCARD', title: 'chrome.tabs.discard', file: 'service-worker.js', desc: 'Frees tab memory natively if inactive.' },
+            { tag: '04 · TOAST', title: 'In-Place Refresh', file: 'shared/palette-core.js', desc: 'Shows toast & adds "Sleeping" pill.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'Press Alt+S',
+              file: 'shared/palette-core.js (lines 1198–1202)',
+              title: '1. Direct shortcut (Alt+S), hover moon icon, or Action Panel',
+              desc: 'Palette stays open so you can manage multiple tabs in a row.',
+              code: `this._executeTabAction('SLEEP_TAB', item.tab);`
+            },
+            {
+              node: 2,
+              short: 'Native tabs.discard',
+              file: 'background/service-worker.js (lines 196–210)',
+              title: '2. Service worker guards active tab & calls chrome.tabs.discard',
+              desc: 'Refuses to discard the currently active tab; otherwise frees the tab process natively while keeping its favicon, URL, and history intact.',
+              code: `if (tab.active) return { ok: false, error: 'Cannot sleep the active tab' };\nconst discarded = await chrome.tabs.discard(tab.id);\nreturn { ok: true, toast: 'Tab put to sleep' };`
+            },
+            {
+              node: 3,
+              short: 'Toast & Sleeping Pill',
+              file: 'shared/palette-core.js (lines 1067–1071)',
+              title: '3. Palette shows toast & refreshes row state in-place',
+              desc: 'Because closePalette is false, the palette stays open, dims the row, adds the "Sleeping" pill, and displays "Tab put to sleep" in the footer.',
+              code: `if (res.toast) this.showToast(res.toast);\nawait this.refreshTabs();`
+            }
+          ]
+        },
+        switch_tab: {
+          nodes: [
+            { tag: '01 · ENTER', title: 'Press Enter on Tab', file: 'shared/palette-core.js', desc: 'Primary action on selected tab row.' },
+            { tag: '02 · IPC', title: 'EXECUTE_ACTION', file: 'SWITCH_TAB', desc: 'Sends { action: "SWITCH_TAB", tabId }.' },
+            { tag: '03 · FOCUS', title: 'Activate Tab & Window', file: 'service-worker.js', desc: 'tabs.update + windows.update(focused).' },
+            { tag: '04 · CLOSE', title: 'closePalette: true', file: 'overlay.js / popup.js', desc: 'Closes overlay or popup cleanly.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'Select & Press Enter',
+              file: 'shared/palette-core.js (lines 1100–1106)',
+              title: '1. User hits Enter (or clicks) on a fuzzy-matched tab',
+              desc: 'If the tab is already active, it simply closes the palette; otherwise it dispatches SWITCH_TAB.',
+              code: `await this._sendAction({ action: 'SWITCH_TAB', tabId: tab.id });`
+            },
+            {
+              node: 2,
+              short: 'Focus Tab + Window',
+              file: 'background/service-worker.js (lines 178–183)',
+              title: '2. Service worker activates the tab across any Chrome window',
+              desc: 'Brings both the target tab and its parent browser window into focus.',
+              code: `await chrome.tabs.update(tab.id, { active: true });\nawait chrome.windows.update(tab.windowId, { focused: true });\nreturn { ok: true, closePalette: true };`
+            },
+            {
+              node: 3,
+              short: 'Auto-Close Palette',
+              file: 'shared/palette-core.js (lines 1063–1066)',
+              title: '3. Response triggers onClose()',
+              desc: 'In overlay mode, animates the backdrop closed; in popup mode, calls window.close().',
+              code: `if (res.closePalette) {\n  this.onClose?.();\n}`
+            }
+          ]
+        },
+        open_url: {
+          nodes: [
+            { tag: '01 · DETECT', title: 'looksLikeUrl(query)', file: 'shared/palette-core.js', desc: 'Detects domain, localhost, IP, or scheme.' },
+            { tag: '02 · IPC', title: 'OPEN_URL Payload', file: 'Enter vs Shift+Enter', desc: 'currentTab: false (new) or true (current).' },
+            { tag: '03 · NORMALIZE', title: 'normalizeUrl & Open', file: 'service-worker.js', desc: 'Prepends https:// if omitted & navigates.' },
+            { tag: '04 · CLOSE', title: 'Focus & Close', file: 'service-worker.js', desc: 'Focuses target window and closes palette.' }
+          ],
+          steps: [
+            {
+              node: 0,
+              short: 'Smart URL Detection',
+              file: 'shared/palette-core.js (lines 69–76, 510–535)',
+              title: '1. Quick Navigate promotes direct URLs when no tabs match',
+              desc: 'Typing "github.com" or "localhost:3000" matches looksLikeUrl() and offers Enter (new tab) or Shift+Enter (current tab).',
+              code: `await this._sendAction({\n  action: 'OPEN_URL',\n  url: item.url,\n  currentTab: shiftKey\n});`
+            },
+            {
+              node: 2,
+              short: 'Normalize & Navigate',
+              file: 'background/service-worker.js (lines 276–290)',
+              title: '2. Service worker normalizes URL and opens or updates tab',
+              desc: 'Auto-adds https:// when missing, then either updates activeTabId (Shift+Enter) or creates a new active tab in the current window.',
+              code: `if (currentTab && ctx.activeTabId != null) {\n  await chrome.tabs.update(ctx.activeTabId, { url: normalized });\n} else {\n  await chrome.tabs.create({ url: normalized, active: true, windowId });\n}`
+            }
+          ]
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Shared UI Core and Message-Passing Action Loop">
+  <defs>
+    <linearGradient id="bg-grad-3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0f14"/>
+      <stop offset="100%" stop-color="#141822"/>
+    </linearGradient>
+    <linearGradient id="card-grad-3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d202b"/>
+      <stop offset="100%" stop-color="#161821"/>
+    </linearGradient>
+    <pattern id="grid-3" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.06)"/>
+    </pattern>
+    <filter id="glow-pkt" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arr-blue-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arr-amber-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arr-coral-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#ff6363"/>
+    </marker>
+    <marker id="arr-green-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#4ade80"/>
+    </marker>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+      .flow-line { stroke-dasharray: 6 6; animation: flowDash 1.5s linear infinite; }
+      @keyframes flowDash {
+        to { stroke-dashoffset: -24; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-line { animation: none; }
+        .packet { display: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" rx="16" fill="url(#bg-grad-3)"/>
+  <rect width="960" height="540" rx="16" fill="url(#grid-3)"/>
+  <rect x="0.75" y="0.75" width="958.5" height="538.5" rx="15.25" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="40" class="font-sans" font-size="18" font-weight="700" fill="#f4f5f7">Shared UI Core &amp; Message-Passing Action Loop</text>
+  <text x="36" y="61" class="font-sans" font-size="12.5" fill="rgba(244,245,247,0.58)">One CommandPaletteUI class mounts into both contexts and talks to chrome.tabs via the service worker</text>
+
+  <!-- Parity Badge -->
+  <rect x="694" y="24" width="230" height="32" rx="16" fill="rgba(192,132,252,0.14)" stroke="rgba(192,132,252,0.4)" stroke-width="1"/>
+  <text x="809" y="44" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#d8b4fe">100% Overlay / Popup Parity</text>
+
+  <!-- Mount Connectors (Left -> Center) -->
+  <path d="M 244 188 C 274 188, 276 232, 306 232" fill="none" stroke="#60a5fa" stroke-width="2" class="flow-line" marker-end="url(#arr-blue-3)"/>
+  <path d="M 244 378 C 274 378, 276 334, 306 334" fill="none" stroke="#fbbf24" stroke-width="2" class="flow-line" marker-end="url(#arr-amber-3)"/>
+
+  <!-- Message Bus Connectors (Center <-> Right) -->
+  <!-- Request: Center -> Right -->
+  <path d="M 576 226 L 686 226" fill="none" stroke="rgba(255,99,99,0.24)" stroke-width="2"/>
+  <path d="M 576 226 L 686 226" fill="none" stroke="#ff6363" stroke-width="2" class="flow-line" marker-end="url(#arr-coral-3)"/>
+  <rect x="587" y="188" width="88" height="26" rx="6" fill="rgba(255,99,99,0.14)" stroke="rgba(255,99,99,0.35)"/>
+  <text x="631" y="205" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ff8585">sendMessage</text>
+  <text x="631" y="244" text-anchor="middle" class="font-mono" font-size="9.5" fill="rgba(244,245,247,0.58)">GET_TABS / ACTION</text>
+
+  <!-- Response: Right -> Center -->
+  <path d="M 686 346 L 576 346" fill="none" stroke="rgba(74,222,128,0.24)" stroke-width="2"/>
+  <path d="M 686 346 L 576 346" fill="none" stroke="#4ade80" stroke-width="2" class="flow-line" marker-end="url(#arr-green-3)"/>
+  <rect x="587" y="308" width="88" height="26" rx="6" fill="rgba(74,222,128,0.14)" stroke="rgba(74,222,128,0.35)"/>
+  <text x="631" y="325" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#86efac">sendResponse</text>
+  <text x="631" y="364" text-anchor="middle" class="font-mono" font-size="9.5" fill="rgba(244,245,247,0.58)">{ ok, tabs, toast }</text>
+
+  <!-- Animated Bus Packets -->
+  <circle r="4.2" fill="#ff8585" class="packet" filter="url(#glow-pkt)">
+    <animateMotion dur="1.7s" repeatCount="indefinite" path="M 576 226 L 686 226"/>
+  </circle>
+  <circle r="4.2" fill="#4ade80" class="packet" filter="url(#glow-pkt)">
+    <animateMotion dur="1.7s" begin="0.85s" repeatCount="indefinite" path="M 686 346 L 576 346"/>
+  </circle>
+
+  <!-- LEFT TOP: Mount 1 (Overlay) -->
+  <g transform="translate(36, 112)">
+    <rect width="208" height="152" rx="12" fill="url(#card-grad-3)" stroke="rgba(96,165,250,0.45)" stroke-width="1.5"/>
+    <rect x="14" y="14" width="150" height="20" rx="5" fill="rgba(96,165,250,0.16)"/>
+    <text x="22" y="28" class="font-mono" font-size="10" font-weight="700" fill="#60a5fa">MOUNT A · OVERLAY</text>
+    <text x="14" y="54" class="font-mono" font-size="11.5" font-weight="600" fill="#f4f5f7">content/overlay.js</text>
+    <text x="14" y="76" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Standard http/https tabs</text>
+    <text x="14" y="95" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Shadow DOM backdrop</text>
+    <text x="14" y="114" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Restores page focus</text>
+    <text x="14" y="136" class="font-mono" font-size="10" fill="#93c5fd">mode: 'overlay'</text>
+  </g>
+
+  <!-- LEFT BOTTOM: Mount 2 (Popup) -->
+  <g transform="translate(36, 302)">
+    <rect width="208" height="152" rx="12" fill="url(#card-grad-3)" stroke="rgba(251,191,36,0.45)" stroke-width="1.5"/>
+    <rect x="14" y="14" width="142" height="20" rx="5" fill="rgba(251,191,36,0.16)"/>
+    <text x="22" y="28" class="font-mono" font-size="10" font-weight="700" fill="#fbbf24">MOUNT B · POPUP</text>
+    <text x="14" y="54" class="font-mono" font-size="11.5" font-weight="600" fill="#f4f5f7">popup/popup.js</text>
+    <text x="14" y="76" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Restricted chrome:// tabs</text>
+    <text x="14" y="95" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Toolbar or 660×500 popup</text>
+    <text x="14" y="114" class="font-sans" font-size="11" fill="rgba(244,245,247,0.62)">• Auto window.close()</text>
+    <text x="14" y="136" class="font-mono" font-size="10" fill="#fde68a">mode: 'popup'</text>
+  </g>
+
+  <!-- CENTER: Shared CommandPaletteUI Core -->
+  <g transform="translate(310, 102)">
+    <rect width="266" height="362" rx="12" fill="url(#card-grad-3)" stroke="rgba(255,99,99,0.55)" stroke-width="1.6"/>
+    <rect x="16" y="14" width="166" height="22" rx="6" fill="rgba(255,99,99,0.16)"/>
+    <text x="24" y="29" class="font-mono" font-size="10.5" font-weight="700" fill="#ff8585">SHARED UI ENGINE</text>
+    <text x="16" y="55" class="font-mono" font-size="12" font-weight="700" fill="#f4f5f7">shared/palette-core.js</text>
+    <text x="16" y="73" class="font-mono" font-size="11" fill="rgba(244,245,247,0.52)">+ shared/palette.css</text>
+
+    <rect x="16" y="88" width="234" height="44" rx="8" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)"/>
+    <text x="26" y="107" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Fuzzy Scorer &amp; Highlighting</text>
+    <text x="26" y="123" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.52)">Substring + subsequence match</text>
+
+    <rect x="16" y="140" width="234" height="44" rx="8" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)"/>
+    <text x="26" y="159" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Smart Result Grouping</text>
+    <text x="26" y="175" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.52)">Open Tabs · 9 Commands · URL/Search</text>
+
+    <rect x="16" y="192" width="234" height="44" rx="8" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)"/>
+    <text x="26" y="211" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Raycast Action Panel</text>
+    <text x="26" y="227" class="font-mono" font-size="10.5" fill="#c084fc">Ctrl+K / ⌘K contextual menu</text>
+
+    <rect x="16" y="244" width="234" height="44" rx="8" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)"/>
+    <text x="26" y="263" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Direct Tab Shortcuts</text>
+    <text x="26" y="279" class="font-mono" font-size="10.5" fill="#60a5fa">Alt + S (Sleep) · W · P · M</text>
+
+    <rect x="16" y="296" width="234" height="48" rx="8" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)"/>
+    <text x="26" y="315" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Live Status Footer &amp; Toasts</text>
+    <text x="26" y="332" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.52)">Open/sleeping counts &amp; errors</text>
+  </g>
+
+  <!-- RIGHT: Service Worker & Chrome APIs -->
+  <g transform="translate(690, 102)">
+    <rect width="234" height="362" rx="12" fill="url(#card-grad-3)" stroke="rgba(74,222,128,0.45)" stroke-width="1.5"/>
+    <rect x="16" y="14" width="184" height="22" rx="6" fill="rgba(74,222,128,0.15)"/>
+    <text x="24" y="29" class="font-mono" font-size="10.5" font-weight="700" fill="#4ade80">PRIVILEGED API BROKER</text>
+    <text x="16" y="55" class="font-mono" font-size="11.5" font-weight="700" fill="#f4f5f7">service-worker.js</text>
+    <text x="16" y="73" class="font-sans" font-size="11" fill="rgba(244,245,247,0.52)">runtime.onMessage router</text>
+
+    <!-- GET_TABS handler -->
+    <rect x="16" y="90" width="202" height="58" rx="8" fill="rgba(96,165,250,0.08)" stroke="rgba(96,165,250,0.25)"/>
+    <text x="26" y="110" class="font-mono" font-size="10.5" font-weight="700" fill="#93c5fd">listTabs()</text>
+    <text x="26" y="126" class="font-mono" font-size="10" fill="rgba(244,245,247,0.68)">chrome.tabs.query({})</text>
+    <text x="26" y="140" class="font-sans" font-size="10" fill="rgba(244,245,247,0.48)">All windows + state flags</text>
+
+    <!-- EXECUTE_ACTION handler -->
+    <rect x="16" y="160" width="202" height="184" rx="8" fill="rgba(74,222,128,0.07)" stroke="rgba(74,222,128,0.24)"/>
+    <text x="26" y="180" class="font-mono" font-size="10.5" font-weight="700" fill="#86efac">handleAction()</text>
+    <text x="26" y="202" class="font-mono" font-size="10" fill="#f4f5f7">• tabs.update / windows</text>
+    <text x="34" y="217" class="font-sans" font-size="10" fill="rgba(244,245,247,0.52)">Switch, Pin, Mute</text>
+    <text x="26" y="238" class="font-mono" font-size="10" fill="#f4f5f7">• chrome.tabs.discard</text>
+    <text x="34" y="253" class="font-sans" font-size="10" fill="rgba(244,245,247,0.52)">Sleep Tab / Sleep All Others</text>
+    <text x="26" y="274" class="font-mono" font-size="10" fill="#f4f5f7">• remove / duplicate / reload</text>
+    <text x="34" y="289" class="font-sans" font-size="10" fill="rgba(244,245,247,0.52)">In-place close or refresh</text>
+    <text x="26" y="310" class="font-mono" font-size="10" fill="#f4f5f7">• tabs.create / incognito</text>
+    <text x="34" y="325" class="font-sans" font-size="10" fill="rgba(244,245,247,0.52)">Open URL, Google Search</text>
+  </g>
+
+  <!-- Footer Invariant Bar -->
+  <rect x="36" y="492" width="888" height="30" rx="8" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="52" y="511" class="font-mono" font-size="11" fill="rgba(244,245,247,0.68)">DEC-005 &amp; DEC-006 · Content scripts lack chrome.tabs access — message passing isolates privileges cleanly</text>
+</svg>

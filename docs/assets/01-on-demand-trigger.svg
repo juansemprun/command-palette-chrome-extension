@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="On-Demand Trigger and Hybrid Fallback Lifecycle">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0f14"/>
+      <stop offset="100%" stop-color="#141822"/>
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d202b"/>
+      <stop offset="100%" stop-color="#171922"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.06)"/>
+    </pattern>
+    <filter id="glow-blue" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-green" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#ff6363"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#4ade80"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#fbbf24"/>
+    </marker>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+      .flow-line { stroke-dasharray: 6 6; animation: dashFlow 1.6s linear infinite; }
+      .pulse-dot { animation: pulseFade 2.2s ease-in-out infinite; }
+      .card-highlight-a { animation: cardGlowA 6s ease-in-out infinite; }
+      .card-highlight-b { animation: cardGlowB 6s ease-in-out infinite; }
+      .card-highlight-c { animation: cardGlowC 6s ease-in-out infinite; }
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -24; }
+      }
+      @keyframes pulseFade {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      @keyframes cardGlowA {
+        0%, 33%, 100% { stroke-opacity: 0.35; }
+        15% { stroke-opacity: 0.95; }
+      }
+      @keyframes cardGlowB {
+        0%, 33%, 66%, 100% { stroke-opacity: 0.35; }
+        48% { stroke-opacity: 0.95; }
+      }
+      @keyframes cardGlowC {
+        0%, 66%, 100% { stroke-opacity: 0.35; }
+        82% { stroke-opacity: 0.95; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .flow-line, .pulse-dot, .card-highlight-a, .card-highlight-b, .card-highlight-c { animation: none; }
+        .packet { display: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" rx="16" fill="url(#bg-grad)"/>
+  <rect width="960" height="540" rx="16" fill="url(#grid)"/>
+  <rect x="0.75" y="0.75" width="958.5" height="538.5" rx="15.25" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="40" class="font-sans" font-size="18" font-weight="700" fill="#f4f5f7">On-Demand Trigger &amp; Hybrid Fallback Lifecycle</text>
+  <text x="36" y="61" class="font-sans" font-size="12.5" fill="rgba(244,245,247,0.58)">Zero scripts run on page load — Chrome intercepts the shortcut and wakes the service worker only when triggered</text>
+
+  <!-- Zero overhead badge -->
+  <rect x="700" y="24" width="224" height="32" rx="16" fill="rgba(74,222,128,0.12)" stroke="rgba(74,222,128,0.38)" stroke-width="1"/>
+  <circle cx="718" cy="40" r="4.5" fill="#4ade80" class="pulse-dot"/>
+  <text x="731" y="44" class="font-mono" font-size="11.5" font-weight="600" fill="#4ade80">0 KB on untouched tabs</text>
+
+  <!-- Connector Paths -->
+  <path id="p-trigger" d="M 226 268 L 282 268" fill="none" stroke="rgba(255,99,99,0.28)" stroke-width="2"/>
+  <path d="M 226 268 L 282 268" fill="none" stroke="#ff6363" stroke-width="2" class="flow-line" marker-end="url(#arrow-coral)"/>
+
+  <path id="p-branch-a" d="M 526 232 C 558 232, 562 154, 596 154" fill="none" stroke="rgba(96,165,250,0.24)" stroke-width="2"/>
+  <path d="M 526 232 C 558 232, 562 154, 596 154" fill="none" stroke="#60a5fa" stroke-width="2" class="flow-line" marker-end="url(#arrow-blue)"/>
+
+  <path id="p-branch-b" d="M 526 286 L 596 286" fill="none" stroke="rgba(74,222,128,0.24)" stroke-width="2"/>
+  <path d="M 526 286 L 596 286" fill="none" stroke="#4ade80" stroke-width="2" class="flow-line" marker-end="url(#arrow-green)"/>
+
+  <path id="p-branch-c" d="M 526 340 C 558 340, 562 418, 596 418" fill="none" stroke="rgba(251,191,36,0.24)" stroke-width="2"/>
+  <path d="M 526 340 C 558 340, 562 418, 596 418" fill="none" stroke="#fbbf24" stroke-width="2" class="flow-line" marker-end="url(#arrow-amber)"/>
+
+  <!-- Animated Signal Packets -->
+  <circle r="4" fill="#ff8585" class="packet" filter="url(#glow-blue)">
+    <animateMotion dur="1.8s" repeatCount="indefinite" path="M 226 268 L 282 268"/>
+  </circle>
+  <circle r="4" fill="#60a5fa" class="packet" filter="url(#glow-blue)">
+    <animateMotion dur="2.4s" begin="0.2s" repeatCount="indefinite" path="M 526 232 C 558 232, 562 154, 596 154"/>
+  </circle>
+  <circle r="4" fill="#4ade80" class="packet" filter="url(#glow-green)">
+    <animateMotion dur="2.4s" begin="1.0s" repeatCount="indefinite" path="M 526 286 L 596 286"/>
+  </circle>
+  <circle r="4" fill="#fbbf24" class="packet" filter="url(#glow-amber)">
+    <animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite" path="M 526 340 C 558 340, 562 418, 596 418"/>
+  </circle>
+
+  <!-- STEP 1: User Trigger Card -->
+  <g transform="translate(36, 172)">
+    <rect width="190" height="192" rx="12" fill="url(#card-grad)" stroke="rgba(255,99,99,0.45)" stroke-width="1.5"/>
+    <rect x="14" y="14" width="128" height="22" rx="6" fill="rgba(255,99,99,0.16)"/>
+    <text x="22" y="29" class="font-mono" font-size="10.5" font-weight="700" fill="#ff8585">1 · BROWSER TRIGGER</text>
+
+    <!-- Keycaps -->
+    <g transform="translate(14, 50)">
+      <rect x="0" y="0" width="46" height="28" rx="6" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+      <text x="23" y="18" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="600" fill="#f4f5f7">Ctrl</text>
+
+      <rect x="54" y="0" width="52" height="28" rx="6" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+      <text x="80" y="18" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="600" fill="#f4f5f7">Shift</text>
+
+      <rect x="114" y="0" width="34" height="28" rx="6" fill="rgba(255,99,99,0.2)" stroke="rgba(255,99,99,0.5)"/>
+      <text x="131" y="18" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ff8585">K</text>
+    </g>
+
+    <text x="14" y="102" class="font-sans" font-size="11.5" fill="rgba(244,245,247,0.72)">Or toolbar icon click</text>
+    <line x1="14" y1="116" x2="176" y2="116" stroke="rgba(255,255,255,0.08)"/>
+    <text x="14" y="136" class="font-mono" font-size="10.5" fill="#c084fc">_execute_action</text>
+    <text x="14" y="154" class="font-sans" font-size="11" fill="rgba(244,245,247,0.54)">Handled by Chrome itself,</text>
+    <text x="14" y="170" class="font-sans" font-size="11" fill="rgba(244,245,247,0.54)">not a page listener.</text>
+  </g>
+
+  <!-- STEP 2: Service Worker Card -->
+  <g transform="translate(286, 134)">
+    <rect width="240" height="268" rx="12" fill="url(#card-grad)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+    <rect x="16" y="14" width="154" height="22" rx="6" fill="rgba(192,132,252,0.16)"/>
+    <text x="24" y="29" class="font-mono" font-size="10.5" font-weight="700" fill="#c084fc">2 · SERVICE WORKER</text>
+    <text x="16" y="54" class="font-mono" font-size="11.5" font-weight="600" fill="#f4f5f7">background/service-worker.js</text>
+
+    <!-- Box 1 -->
+    <rect x="16" y="68" width="208" height="52" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="26" y="88" class="font-mono" font-size="11" fill="#ff8585">action.onClicked(tab)</text>
+    <text x="26" y="106" class="font-sans" font-size="11" fill="rgba(244,245,247,0.58)">Wakes worker + grants activeTab</text>
+
+    <!-- Box 2 -->
+    <rect x="16" y="130" width="208" height="56" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="26" y="150" class="font-mono" font-size="11" fill="#60a5fa">isInjectableUrl(tab.url)</text>
+    <text x="26" y="168" class="font-sans" font-size="11" fill="rgba(244,245,247,0.58)">Checks http(s):// vs restricted</text>
+
+    <!-- Box 3 -->
+    <rect x="16" y="196" width="208" height="56" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+    <text x="26" y="216" class="font-mono" font-size="11" fill="#4ade80">toggleOverlayOnTab(tab)</text>
+    <text x="26" y="234" class="font-sans" font-size="11" fill="rgba(244,245,247,0.58)">Routes to Path A, B, or C →</text>
+  </g>
+
+  <!-- PATH A: First Press on Normal Web Page -->
+  <g transform="translate(600, 96)">
+    <rect width="324" height="114" rx="12" fill="url(#card-grad)" stroke="#60a5fa" stroke-width="1.5" class="card-highlight-a"/>
+    <rect x="14" y="12" width="246" height="20" rx="5" fill="rgba(96,165,250,0.16)"/>
+    <text x="22" y="26" class="font-mono" font-size="10" font-weight="700" fill="#60a5fa">PATH A · 1ST PRESS ON HTTP/HTTPS TAB</text>
+    <text x="14" y="50" class="font-sans" font-size="11.5" fill="rgba(244,245,247,0.75)">1. Ping misses → injects scripts on demand:</text>
+    <rect x="14" y="58" width="296" height="24" rx="5" fill="rgba(96,165,250,0.09)" stroke="rgba(96,165,250,0.22)"/>
+    <text x="22" y="74" class="font-mono" font-size="10.5" fill="#93c5fd">scripting.executeScript(palette-core, overlay)</text>
+    <text x="14" y="99" class="font-sans" font-size="11.5" fill="#f4f5f7">2. Mounts Shadow DOM host &amp; opens overlay</text>
+  </g>
+
+  <!-- PATH B: Subsequent Press on Same Tab -->
+  <g transform="translate(600, 230)">
+    <rect width="324" height="110" rx="12" fill="url(#card-grad)" stroke="#4ade80" stroke-width="1.5" class="card-highlight-b"/>
+    <rect x="14" y="12" width="228" height="20" rx="5" fill="rgba(74,222,128,0.15)"/>
+    <text x="22" y="26" class="font-mono" font-size="10" font-weight="700" fill="#4ade80">PATH B · 2ND+ PRESS ON SAME TAB</text>
+    <text x="14" y="50" class="font-sans" font-size="11.5" fill="rgba(244,245,247,0.75)">Overlay listener is already alive in the tab:</text>
+    <rect x="14" y="58" width="296" height="24" rx="5" fill="rgba(74,222,128,0.09)" stroke="rgba(74,222,128,0.22)"/>
+    <text x="22" y="74" class="font-mono" font-size="10.5" fill="#86efac">tabs.sendMessage(id, { type: 'TOGGLE_PALETTE' })</text>
+    <text x="14" y="97" class="font-sans" font-size="11.5" fill="#f4f5f7">Instant open/close toggle — zero re-injection</text>
+  </g>
+
+  <!-- PATH C: Restricted URL Fallback -->
+  <g transform="translate(600, 360)">
+    <rect width="324" height="114" rx="12" fill="url(#card-grad)" stroke="#fbbf24" stroke-width="1.5" class="card-highlight-c"/>
+    <rect x="14" y="12" width="268" height="20" rx="5" fill="rgba(251,191,36,0.15)"/>
+    <text x="22" y="26" class="font-mono" font-size="10" font-weight="700" fill="#fbbf24">PATH C · RESTRICTED PAGE (chrome://, Store)</text>
+    <text x="14" y="50" class="font-sans" font-size="11.5" fill="rgba(244,245,247,0.75)">Browser blocks injection → automatic fallback:</text>
+    <rect x="14" y="58" width="296" height="24" rx="5" fill="rgba(251,191,36,0.09)" stroke="rgba(251,191,36,0.22)"/>
+    <text x="22" y="74" class="font-mono" font-size="10.5" fill="#fde68a">action.openPopup()  →  popup/popup.html</text>
+    <text x="14" y="99" class="font-sans" font-size="11.5" fill="#f4f5f7">Falls back to centered popup window if needed</text>
+  </g>
+
+  <!-- Footer Invariant Bar -->
+  <rect x="36" y="492" width="888" height="30" rx="8" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="52" y="511" class="font-mono" font-size="11" fill="rgba(244,245,247,0.68)">DEC-002 &amp; DEC-003 · Permissions: tabs, activeTab, scripting · No content_scripts · No &lt;all_urls&gt; host access</text>
+</svg>

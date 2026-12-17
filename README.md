@@ -45,6 +45,7 @@ A fast, native-feeling, Raycast-inspired command palette for Google Chrome built
 
 ```text
 command-palette-chrome-extension/
+├── AGENTS.md                     # Auto-loaded agent context & active invariants
 ├── manifest.json                 # Manifest V3 config & shortcut binding
 ├── background/
 │   └── service-worker.js         # Hybrid overlay/popup launcher & tab APIs
@@ -56,5 +57,16 @@ command-palette-chrome-extension/
 ├── popup/
 │   ├── popup.html                # Restricted-page fallback popup
 │   └── popup.js                  # Popup bootstrapper
+├── docs/
+│   ├── architecture.md           # Visual architecture guide (with animated SVGs)
+│   ├── decisions.md              # Indexed architectural decisions log (DEC-001+)
+│   ├── index.html                # Interactive step-by-step architecture playground
+│   └── assets/                   # Standalone animated architecture SVGs
 └── icons/                        # 16px, 48px, 128px PNG icons
 ```
+
+## Architecture & Decisions
+
+- **[Visual Architecture Guide](docs/architecture.md)** — Animated SVG diagrams and walkthroughs of on-demand script injection, Shadow DOM style isolation (`z-index: 2147483647`), and the shared UI / message-passing loop.
+- **[Interactive Playground](docs/index.html)** — Open directly in Chrome to step through runtime scenarios and test the Shadow DOM CSS shield interactively.
+- **[Architectural Decisions Log](docs/decisions.md)** — Token-optimized indexed history (`DEC-001`–`DEC-007`) maintained via `.agents/skills/record-decision/SKILL.md`.

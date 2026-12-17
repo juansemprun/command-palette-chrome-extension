@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Shadow DOM Style Isolation and Maximum z-index Stacking">
+  <defs>
+    <linearGradient id="bg-grad-2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0f14"/>
+      <stop offset="100%" stop-color="#141822"/>
+    </linearGradient>
+    <linearGradient id="card-grad-2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d202b"/>
+      <stop offset="100%" stop-color="#161821"/>
+    </linearGradient>
+    <linearGradient id="shield-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="rgba(192,132,252,0.22)"/>
+      <stop offset="50%" stop-color="rgba(74,222,128,0.22)"/>
+      <stop offset="100%" stop-color="rgba(96,165,250,0.22)"/>
+    </linearGradient>
+    <pattern id="grid-2" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.06)"/>
+    </pattern>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+      .shield-border { stroke-dasharray: 8 5; animation: shieldMarch 2s linear infinite; }
+      .top-layer-glow { animation: topPulse 3s ease-in-out infinite; }
+      .css-attack { animation: bounceDown 2.4s ease-in-out infinite; }
+      .css-leak-up { animation: bounceUp 2.4s ease-in-out infinite; }
+      @keyframes shieldMarch {
+        to { stroke-dashoffset: -26; }
+      }
+      @keyframes topPulse {
+        0%, 100% { stroke-opacity: 0.55; }
+        50% { stroke-opacity: 1; }
+      }
+      @keyframes bounceDown {
+        0%, 100% { transform: translateY(0px); opacity: 0.45; }
+        55% { transform: translateY(8px); opacity: 1; }
+        75% { transform: translateY(2px); opacity: 0.7; }
+      }
+      @keyframes bounceUp {
+        0%, 100% { transform: translateY(0px); opacity: 0.45; }
+        55% { transform: translateY(-7px); opacity: 1; }
+        75% { transform: translateY(-2px); opacity: 0.7; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .shield-border, .top-layer-glow, .css-attack, .css-leak-up { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" rx="16" fill="url(#bg-grad-2)"/>
+  <rect width="960" height="540" rx="16" fill="url(#grid-2)"/>
+  <rect x="0.75" y="0.75" width="958.5" height="538.5" rx="15.25" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="40" class="font-sans" font-size="18" font-weight="700" fill="#f4f5f7">Shadow DOM Style Isolation &amp; Max z-index Stacking</text>
+  <text x="36" y="61" class="font-sans" font-size="12.5" fill="rgba(244,245,247,0.58)">How the in-page overlay floats above every site modal while blocking CSS collisions in both directions</text>
+
+  <!-- Top-right badge -->
+  <rect x="682" y="24" width="242" height="32" rx="16" fill="rgba(255,99,99,0.14)" stroke="rgba(255,99,99,0.42)" stroke-width="1"/>
+  <text x="803" y="44" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ff8585">2147483647 = 2³¹ − 1 (Max)</text>
+
+  <!-- LEFT PANEL: Stacking Context Tower -->
+  <g transform="translate(36, 92)">
+    <rect width="404" height="384" rx="12" fill="url(#card-grad-2)" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <text x="20" y="28" class="font-mono" font-size="11" font-weight="700" fill="rgba(244,245,247,0.65)">1 · DOCUMENT STACKING ORDER (TOP → BOTTOM)</text>
+
+    <!-- Layer 4: Extension Host (Max 32-bit int) -->
+    <g transform="translate(20, 46)">
+      <rect width="364" height="84" rx="10" fill="rgba(255,99,99,0.11)" stroke="#ff6363" stroke-width="1.8" class="top-layer-glow"/>
+      <rect x="12" y="12" width="166" height="20" rx="5" fill="rgba(255,99,99,0.22)"/>
+      <text x="20" y="26" class="font-mono" font-size="10.5" font-weight="700" fill="#ff8585">#command-palette-ext-host</text>
+      <rect x="208" y="12" width="144" height="20" rx="5" fill="rgba(0,0,0,0.38)" stroke="rgba(255,99,99,0.4)"/>
+      <text x="280" y="26" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#f4f5f7">z-index: 2147483647</text>
+      <text x="14" y="52" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Highest 32-bit signed integer CSS supports</text>
+      <text x="14" y="70" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.62)">position: fixed; inset: 0; all: initial;</text>
+    </g>
+
+    <!-- Separation indicator -->
+    <line x1="202" y1="138" x2="202" y2="162" stroke="rgba(255,99,99,0.5)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="114" y="142" width="176" height="18" rx="9" fill="#181b24" stroke="rgba(255,255,255,0.14)"/>
+    <text x="202" y="154" text-anchor="middle" class="font-mono" font-size="9.5" fill="#ff8585">▲ Always above host UI ▲</text>
+
+    <!-- Layer 3: Site Modal -->
+    <g transform="translate(20, 170)">
+      <rect width="364" height="56" rx="9" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="14" y="24" class="font-sans" font-size="12" font-weight="600" fill="rgba(244,245,247,0.8)">Site Modals / Cookie Banners / Chat</text>
+      <text x="14" y="42" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.45)">Third-party overlays inside the webpage</text>
+      <rect x="248" y="16" width="104" height="22" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <text x="300" y="31" text-anchor="middle" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.68)">z-index: 9999</text>
+    </g>
+
+    <!-- Layer 2: Sticky Header -->
+    <g transform="translate(20, 238)">
+      <rect width="364" height="56" rx="9" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+      <text x="14" y="24" class="font-sans" font-size="12" font-weight="600" fill="rgba(244,245,247,0.72)">Site Sticky Navbar / Dropdowns</text>
+      <text x="14" y="42" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.42)">Fixed navigation bars &amp; tooltips</text>
+      <rect x="248" y="16" width="104" height="22" rx="5" fill="rgba(255,255,255,0.06)"/>
+      <text x="300" y="31" text-anchor="middle" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.62)">z-index: 100</text>
+    </g>
+
+    <!-- Layer 1: Base Page -->
+    <g transform="translate(20, 306)">
+      <rect width="364" height="56" rx="9" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.07)"/>
+      <text x="14" y="24" class="font-sans" font-size="12" font-weight="600" fill="rgba(244,245,247,0.65)">Base Webpage Document (&lt;body&gt;)</text>
+      <text x="14" y="42" class="font-sans" font-size="10.5" fill="rgba(244,245,247,0.4)">Normal document flow</text>
+      <rect x="248" y="16" width="104" height="22" rx="5" fill="rgba(255,255,255,0.05)"/>
+      <text x="300" y="31" text-anchor="middle" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.55)">z-index: 0</text>
+    </g>
+  </g>
+
+  <!-- RIGHT PANEL: Shadow DOM CSS Boundary -->
+  <g transform="translate(464, 92)">
+    <rect width="460" height="384" rx="12" fill="url(#card-grad-2)" stroke="rgba(255,255,255,0.13)" stroke-width="1.5"/>
+    <text x="20" y="28" class="font-mono" font-size="11" font-weight="700" fill="rgba(244,245,247,0.65)">2 · BIDIRECTIONAL SHADOW DOM SHIELD</text>
+
+    <!-- Host Page Aggressive CSS Box -->
+    <g transform="translate(20, 44)">
+      <rect width="420" height="68" rx="9" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.3)"/>
+      <text x="14" y="22" class="font-sans" font-size="11.5" font-weight="600" fill="#fca5a5">Host Webpage Global CSS (Tailwind, resets, themes)</text>
+      <text x="14" y="42" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.68)">button { background: blue !important; padding: 24px; }</text>
+      <text x="14" y="58" class="font-mono" font-size="10.5" fill="rgba(244,245,247,0.56)">* { font-family: Georgia; line-height: 2.4; }</text>
+    </g>
+
+    <!-- Blocked incoming CSS arrows -->
+    <g class="css-attack">
+      <text x="128" y="131" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#f87171">▼ ✕ Blocked</text>
+      <text x="332" y="131" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#f87171">▼ ✕ No bleed-in</text>
+    </g>
+
+    <!-- Shadow Boundary Shield -->
+    <g transform="translate(20, 144)">
+      <rect width="420" height="58" rx="10" fill="url(#shield-grad)" stroke="#c084fc" stroke-width="1.8" class="shield-border"/>
+      <text x="210" y="24" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#f4f5f7">SHADOW ROOT BOUNDARY · attachShadow({ mode: 'open' })</text>
+      <text x="210" y="43" text-anchor="middle" class="font-mono" font-size="10.5" fill="#86efac">hostEl.style.all = 'initial'  (resets inherited properties)</text>
+    </g>
+
+    <!-- Blocked outgoing CSS arrows -->
+    <g class="css-leak-up">
+      <text x="230" y="220" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#4ade80">▲ ✓ Palette CSS never leaks out to webpage</text>
+    </g>
+
+    <!-- Protected Shadow Tree Mini Palette Preview -->
+    <g transform="translate(20, 230)">
+      <rect width="420" height="136" rx="10" fill="rgba(16,18,24,0.92)" stroke="rgba(74,222,128,0.4)" stroke-width="1.4"/>
+      <rect x="14" y="10" width="152" height="19" rx="5" fill="rgba(74,222,128,0.14)"/>
+      <text x="22" y="23" class="font-mono" font-size="10" font-weight="700" fill="#4ade80">INSIDE #shadow-root</text>
+      <text x="176" y="23" class="font-mono" font-size="10" fill="rgba(244,245,247,0.55)">&lt;link href="shared/palette.css"&gt;</text>
+
+      <!-- Mock Search Input -->
+      <rect x="14" y="37" width="392" height="30" rx="6" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+      <text x="26" y="56" class="font-sans" font-size="11.5" fill="rgba(244,245,247,0.52)">Search tabs, commands, or enter a URL...</text>
+
+      <!-- Mock Selected Row -->
+      <rect x="14" y="73" width="392" height="32" rx="6" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.12)"/>
+      <circle cx="28" cy="89" r="5" fill="#60a5fa"/>
+      <text x="42" y="93" class="font-sans" font-size="11.5" font-weight="600" fill="#f4f5f7">Command Palette Repo — GitHub</text>
+      <rect x="336" y="80" width="58" height="18" rx="9" fill="rgba(74,222,128,0.16)"/>
+      <text x="365" y="92" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#4ade80">Active</text>
+
+      <text x="14" y="123" class="font-mono" font-size="10" fill="#c084fc">keydown → e.stopPropagation() blocks page shortcuts while typing</text>
+    </g>
+  </g>
+
+  <!-- Footer Invariant Bar -->
+  <rect x="36" y="492" width="888" height="30" rx="8" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.08)"/>
+  <text x="52" y="511" class="font-mono" font-size="11" fill="rgba(244,245,247,0.68)">DEC-004 · On close: pointer-events: none + display: none + focus restored to previouslyFocused element</text>
+</svg>
