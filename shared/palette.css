@@ -1,39 +1,130 @@
 /* ==========================================================================
-   Command Palette — Raycast-Inspired Native Glassmorphism & Motion
-   Auto Dark / Light via prefers-color-scheme
+   Command Palette Design System — "Raycast Glass"
+   Single-file layered stylesheet for Shadow DOM overlay, Popup, & Showcase.
+
+   Architecture:
+     1. Design Tokens (Scales, Surfaces, Semantic Colors, Elevation, Motion)
+     2. Theme Overrides ([data-theme="dark"|"light"] + prefers-color-scheme)
+     3. Accessibility Fallbacks (prefers-reduced-transparency / reduced-motion)
+     4. Base Reset & Focus Ring
+     5. Atomic Primitives (Icons, Pills, Kbd, Chips, Buttons, Toggle, Select)
+     6. Composite Palette Components (Backdrop, Window, Header, List, Panel, Footer)
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS — Dark Theme Default (Raycast Charcoal Glass)
+   -------------------------------------------------------------------------- */
+
 :host,
-:root {
+:root,
+:host([data-theme="dark"]),
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  /* Typography */
   --cp-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --cp-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Motion curves */
+  --cp-text-2xs: 10.5px;
+  --cp-text-xs: 11px;
+  --cp-text-sm: 12px;
+  --cp-text-md: 13.5px;
+  --cp-text-lg: 16px;
+
+  --cp-weight-regular: 450;
+  --cp-weight-medium: 500;
+  --cp-weight-semibold: 600;
+  --cp-weight-bold: 700;
+
+  --cp-leading-none: 1;
+  --cp-leading-tight: 1.25;
+  --cp-leading-normal: 1.4;
+  --cp-tracking-tight: -0.01em;
+  --cp-tracking-wide: 0.04em;
+
+  /* Spacing & Layout Scale */
+  --cp-space-0-5: 2px;
+  --cp-space-1: 4px;
+  --cp-space-1-5: 6px;
+  --cp-space-2: 8px;
+  --cp-space-2-5: 10px;
+  --cp-space-3: 12px;
+  --cp-space-3-5: 14px;
+  --cp-space-4: 16px;
+  --cp-space-5: 20px;
+  --cp-space-6: 24px;
+  --cp-space-10: 40px;
+
+  --cp-window-max-w: 660px;
+  --cp-window-max-h: min(500px, 72vh);
+  --cp-popup-w: 640px;
+  --cp-popup-h: 480px;
+  --cp-panel-w: 272px;
+  --cp-control-sm: 22px;
+  --cp-control-md: 24px;
+  --cp-control-lg: 28px;
+
+  /* Shape / Border Radius Scale */
+  --cp-radius-2xs: 3px;
+  --cp-radius-xs: 5px;
+  --cp-radius-sm: 6px;
+  --cp-radius-md: 9px;
+  --cp-radius-lg: 11px;
+  --cp-radius-xl: 14px;
+  --cp-radius-full: 9999px;
+
+  /* Glass, Blur & Layering */
+  --cp-blur-backdrop: 8px;
+  --cp-blur-surface: 28px;
+  --cp-saturate-surface: 165%;
+  --cp-z-overlay: 2147483647;
+  --cp-z-popover: 20;
+
+  /* Motion Curves & Durations */
   --cp-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --cp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --cp-ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-  /* Dark Theme (Default — Raycast charcoal glass) */
+  --cp-duration-instant: 90ms;
+  --cp-duration-fast: 120ms;
+  --cp-duration-normal: 160ms;
+  --cp-duration-enter: 220ms;
+
+  /* Surfaces (Dark — Charcoal Glass) */
   --cp-backdrop: rgba(8, 10, 14, 0.46);
   --cp-surface: rgba(24, 25, 30, 0.88);
   --cp-surface-elevated: rgba(34, 36, 44, 0.96);
   --cp-surface-footer: rgba(18, 19, 24, 0.72);
+  --cp-surface-solid: #18191e;
+  --cp-surface-elevated-solid: #22242c;
+  --cp-surface-footer-solid: #121318;
+
+  /* Borders & Specular Rim */
   --cp-border: rgba(255, 255, 255, 0.11);
   --cp-border-subtle: rgba(255, 255, 255, 0.065);
   --cp-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
+  /* Foreground / Text Hierarchy */
   --cp-text: #f4f5f7;
   --cp-text-secondary: rgba(244, 245, 247, 0.56);
   --cp-text-muted: rgba(244, 245, 247, 0.36);
 
+  /* Interactive States */
   --cp-row-hover: rgba(255, 255, 255, 0.055);
   --cp-row-selected: rgba(255, 255, 255, 0.105);
   --cp-row-selected-border: rgba(255, 255, 255, 0.08);
+  --cp-control-bg: rgba(255, 255, 255, 0.075);
+  --cp-control-hover: rgba(255, 255, 255, 0.13);
+  --cp-toggle-track: rgba(255, 255, 255, 0.16);
+  --cp-toggle-thumb: #ffffff;
+  --cp-focus-ring: 0 0 0 2px rgba(255, 99, 99, 0.55);
 
+  /* Brand Accent (Raycast Coral) */
   --cp-accent: #ff6363;
   --cp-accent-soft: rgba(255, 99, 99, 0.16);
   --cp-accent-text: #ff8585;
+  --cp-accent-on: #ffffff;
 
+  /* Semantic Status Palette */
   --cp-blue: #60a5fa;
   --cp-blue-soft: rgba(96, 165, 250, 0.16);
   --cp-purple: #c084fc;
@@ -45,10 +136,12 @@
   --cp-danger: #f87171;
   --cp-danger-soft: rgba(248, 113, 113, 0.16);
 
+  /* Keycaps */
   --cp-kbd-bg: rgba(255, 255, 255, 0.075);
   --cp-kbd-border: rgba(255, 255, 255, 0.12);
   --cp-kbd-text: rgba(244, 245, 247, 0.72);
 
+  /* Elevation Shadows */
   --cp-shadow:
     0 24px 64px -12px rgba(0, 0, 0, 0.65),
     0 8px 24px -6px rgba(0, 0, 0, 0.45),
@@ -58,17 +151,28 @@
     0 4px 14px -2px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(255, 255, 255, 0.12);
 
+  /* Scrollbar */
   --cp-scrollbar: rgba(255, 255, 255, 0.14);
   --cp-scrollbar-hover: rgba(255, 255, 255, 0.24);
 }
 
+/* --------------------------------------------------------------------------
+   2. THEME OVERRIDES — Light Theme (Frosted Alabaster Glass)
+   Applied automatically via prefers-color-scheme unless forced to dark,
+   or explicitly via [data-theme="light"] on host, root, or container.
+   -------------------------------------------------------------------------- */
+
 @media (prefers-color-scheme: light) {
-  :host,
-  :root {
+  :host:not([data-theme="dark"]),
+  :root:not([data-theme="dark"]) {
     --cp-backdrop: rgba(15, 23, 42, 0.26);
     --cp-surface: rgba(250, 250, 252, 0.88);
     --cp-surface-elevated: rgba(255, 255, 255, 0.96);
     --cp-surface-footer: rgba(242, 243, 247, 0.78);
+    --cp-surface-solid: #fafafc;
+    --cp-surface-elevated-solid: #ffffff;
+    --cp-surface-footer-solid: #f2f3f7;
+
     --cp-border: rgba(15, 23, 42, 0.11);
     --cp-border-subtle: rgba(15, 23, 42, 0.07);
     --cp-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -80,10 +184,16 @@
     --cp-row-hover: rgba(15, 23, 42, 0.045);
     --cp-row-selected: rgba(15, 23, 42, 0.085);
     --cp-row-selected-border: rgba(15, 23, 42, 0.06);
+    --cp-control-bg: rgba(15, 23, 42, 0.055);
+    --cp-control-hover: rgba(15, 23, 42, 0.1);
+    --cp-toggle-track: rgba(15, 23, 42, 0.18);
+    --cp-toggle-thumb: #ffffff;
+    --cp-focus-ring: 0 0 0 2px rgba(225, 29, 72, 0.45);
 
     --cp-accent: #e11d48;
     --cp-accent-soft: rgba(225, 29, 72, 0.11);
     --cp-accent-text: #be123c;
+    --cp-accent-on: #ffffff;
 
     --cp-blue: #2563eb;
     --cp-blue-soft: rgba(37, 99, 235, 0.11);
@@ -114,7 +224,88 @@
   }
 }
 
-/* Reset inside Shadow DOM & Popup */
+:host([data-theme="light"]),
+:root[data-theme="light"],
+[data-theme="light"] {
+  --cp-backdrop: rgba(15, 23, 42, 0.26);
+  --cp-surface: rgba(250, 250, 252, 0.88);
+  --cp-surface-elevated: rgba(255, 255, 255, 0.96);
+  --cp-surface-footer: rgba(242, 243, 247, 0.78);
+  --cp-surface-solid: #fafafc;
+  --cp-surface-elevated-solid: #ffffff;
+  --cp-surface-footer-solid: #f2f3f7;
+
+  --cp-border: rgba(15, 23, 42, 0.11);
+  --cp-border-subtle: rgba(15, 23, 42, 0.07);
+  --cp-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --cp-text: #111827;
+  --cp-text-secondary: rgba(17, 24, 39, 0.58);
+  --cp-text-muted: rgba(17, 24, 39, 0.38);
+
+  --cp-row-hover: rgba(15, 23, 42, 0.045);
+  --cp-row-selected: rgba(15, 23, 42, 0.085);
+  --cp-row-selected-border: rgba(15, 23, 42, 0.06);
+  --cp-control-bg: rgba(15, 23, 42, 0.055);
+  --cp-control-hover: rgba(15, 23, 42, 0.1);
+  --cp-toggle-track: rgba(15, 23, 42, 0.18);
+  --cp-toggle-thumb: #ffffff;
+  --cp-focus-ring: 0 0 0 2px rgba(225, 29, 72, 0.45);
+
+  --cp-accent: #e11d48;
+  --cp-accent-soft: rgba(225, 29, 72, 0.11);
+  --cp-accent-text: #be123c;
+  --cp-accent-on: #ffffff;
+
+  --cp-blue: #2563eb;
+  --cp-blue-soft: rgba(37, 99, 235, 0.11);
+  --cp-purple: #7c3aed;
+  --cp-purple-soft: rgba(124, 58, 237, 0.11);
+  --cp-green: #16a34a;
+  --cp-green-soft: rgba(22, 163, 74, 0.11);
+  --cp-amber: #d97706;
+  --cp-amber-soft: rgba(217, 119, 6, 0.12);
+  --cp-danger: #dc2626;
+  --cp-danger-soft: rgba(220, 38, 38, 0.11);
+
+  --cp-kbd-bg: rgba(15, 23, 42, 0.055);
+  --cp-kbd-border: rgba(15, 23, 42, 0.12);
+  --cp-kbd-text: rgba(17, 24, 39, 0.68);
+
+  --cp-shadow:
+    0 24px 60px -12px rgba(15, 23, 42, 0.24),
+    0 8px 20px -6px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+  --cp-popover-shadow:
+    0 16px 36px -8px rgba(15, 23, 42, 0.22),
+    0 4px 12px -2px rgba(15, 23, 42, 0.1),
+    0 0 0 1px rgba(15, 23, 42, 0.09);
+
+  --cp-scrollbar: rgba(15, 23, 42, 0.14);
+  --cp-scrollbar-hover: rgba(15, 23, 42, 0.26);
+}
+
+/* --------------------------------------------------------------------------
+   3. ACCESSIBILITY FALLBACKS — Reduced Transparency
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-transparency: reduce) {
+  :host,
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --cp-surface: var(--cp-surface-solid);
+    --cp-surface-elevated: var(--cp-surface-elevated-solid);
+    --cp-surface-footer: var(--cp-surface-footer-solid);
+    --cp-blur-backdrop: 0px;
+    --cp-blur-surface: 0px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. BASE RESET & KEYBOARD FOCUS RING
+   -------------------------------------------------------------------------- */
+
 *,
 *::before,
 *::after {
@@ -123,26 +314,487 @@
   padding: 0;
 }
 
-/* Overlay Backdrop (In-page Shadow DOM mode) */
+.cp-clear-btn:focus-visible,
+.cp-quick-btn:focus-visible,
+.cp-footer-action:focus-visible,
+.cp-back-btn:focus-visible,
+.cp-chip:focus-visible,
+.cp-btn:focus-visible,
+.cp-toggle:focus-visible,
+.cp-select:focus-visible {
+  outline: none;
+  box-shadow: var(--cp-focus-ring);
+}
+
+/* --------------------------------------------------------------------------
+   5. ATOMIC PRIMITIVES
+   -------------------------------------------------------------------------- */
+
+/* 5.1 Icon Container */
+.cp-item-icon {
+  position: relative;
+  width: var(--cp-control-md);
+  height: var(--cp-control-md);
+  border-radius: var(--cp-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--cp-kbd-bg);
+  color: var(--cp-text-secondary);
+  overflow: hidden;
+}
+
+.cp-item-icon img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: var(--cp-radius-2xs);
+}
+
+.cp-item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cp-item-icon.cp-icon-command {
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent-text);
+}
+
+.cp-item-icon.cp-icon-nav {
+  background: var(--cp-blue-soft);
+  color: var(--cp-blue);
+}
+
+/* 5.2 Semantic Status Pills */
+.cp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: var(--cp-space-0-5) var(--cp-space-1-5);
+  border-radius: var(--cp-radius-xs);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-2xs);
+  font-weight: var(--cp-weight-semibold);
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.cp-pill-active {
+  background: var(--cp-green-soft);
+  color: var(--cp-green);
+}
+
+.cp-pill-sleep {
+  background: var(--cp-purple-soft);
+  color: var(--cp-purple);
+}
+
+.cp-pill-pin {
+  background: var(--cp-amber-soft);
+  color: var(--cp-amber);
+}
+
+.cp-pill-muted {
+  background: var(--cp-danger-soft);
+  color: var(--cp-danger);
+}
+
+.cp-pill-audio {
+  background: var(--cp-blue-soft);
+  color: var(--cp-blue);
+}
+
+/* 5.3 Keyboard Shortcut Keycaps */
+.cp-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cp-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--cp-radius-xs);
+  background: var(--cp-kbd-bg);
+  border: 1px solid var(--cp-kbd-border);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-xs);
+  font-weight: var(--cp-weight-semibold);
+  line-height: var(--cp-leading-none);
+  color: var(--cp-kbd-text);
+}
+
+/* 5.4 Search Highlight Mark */
+.cp-match {
+  background: transparent;
+  color: var(--cp-text);
+  font-weight: var(--cp-weight-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--cp-accent);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+}
+
+/* 5.5 Brand Dot & Inline Toast */
+.cp-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--cp-radius-full);
+  background: var(--cp-accent);
+  box-shadow: 0 0 8px var(--cp-accent-soft);
+  flex-shrink: 0;
+}
+
+.cp-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1-5);
+  padding: var(--cp-space-0-5) var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-green-soft);
+  color: var(--cp-green);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-xs);
+  font-weight: var(--cp-weight-semibold);
+  animation: cp-toast-in 180ms var(--cp-ease-spring);
+}
+
+.cp-toast.cp-toast-error {
+  background: var(--cp-danger-soft);
+  color: var(--cp-danger);
+}
+
+@keyframes cp-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 5.6 Dividers */
+.cp-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--cp-border-subtle);
+  border: none;
+  flex-shrink: 0;
+}
+
+.cp-footer-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--cp-border);
+  flex-shrink: 0;
+}
+
+/* 5.7 Scope / Filter Chips (Header & Sub-views) */
+.cp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1);
+  height: var(--cp-control-md);
+  padding: 0 var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border);
+  background: var(--cp-control-bg);
+  color: var(--cp-text-secondary);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-weight-medium);
+  line-height: var(--cp-leading-none);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background var(--cp-duration-instant) ease,
+    border-color var(--cp-duration-instant) ease,
+    color var(--cp-duration-instant) ease;
+}
+
+.cp-chip:hover {
+  background: var(--cp-control-hover);
+  color: var(--cp-text);
+}
+
+.cp-chip.cp-chip-active {
+  background: var(--cp-accent-soft);
+  border-color: rgba(255, 99, 99, 0.32);
+  color: var(--cp-accent-text);
+}
+
+.cp-chip svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* 5.8 Sub-view Back / Breadcrumb Control */
+.cp-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cp-control-md);
+  height: var(--cp-control-md);
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border-subtle);
+  background: var(--cp-control-bg);
+  color: var(--cp-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--cp-duration-fast) ease,
+    color var(--cp-duration-fast) ease;
+}
+
+.cp-back-btn:hover {
+  background: var(--cp-control-hover);
+  color: var(--cp-text);
+}
+
+.cp-back-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cp-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-1-5);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-weight-semibold);
+  color: var(--cp-text-secondary);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* 5.9 Compact Action Buttons (Dialogs & Preferences) */
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cp-space-1-5);
+  height: var(--cp-control-lg);
+  padding: 0 var(--cp-space-2-5);
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border);
+  background: var(--cp-control-bg);
+  color: var(--cp-text);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-weight-medium);
+  line-height: var(--cp-leading-none);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background var(--cp-duration-instant) ease,
+    border-color var(--cp-duration-instant) ease,
+    color var(--cp-duration-instant) ease,
+    opacity var(--cp-duration-instant) ease;
+}
+
+.cp-btn:hover:not(:disabled) {
+  background: var(--cp-control-hover);
+}
+
+.cp-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.cp-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+}
+
+.cp-btn-primary {
+  background: var(--cp-accent);
+  border-color: transparent;
+  color: var(--cp-accent-on);
+}
+
+.cp-btn-primary:hover:not(:disabled) {
+  background: var(--cp-accent);
+  filter: brightness(1.08);
+}
+
+.cp-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--cp-text-secondary);
+}
+
+.cp-btn-ghost:hover:not(:disabled) {
+  background: var(--cp-row-selected);
+  color: var(--cp-text);
+}
+
+.cp-btn-danger {
+  background: var(--cp-danger-soft);
+  border-color: transparent;
+  color: var(--cp-danger);
+}
+
+.cp-btn-danger:hover:not(:disabled) {
+  background: var(--cp-danger);
+  color: var(--cp-accent-on);
+}
+
+.cp-btn-sm {
+  height: var(--cp-control-md);
+  padding: 0 var(--cp-space-2);
+  font-size: var(--cp-text-xs);
+}
+
+/* 5.10 Toggle Switch (Preferences) */
+.cp-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--cp-radius-full);
+  border: 1px solid var(--cp-border);
+  background: var(--cp-toggle-track);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--cp-duration-fast) var(--cp-ease-out),
+    border-color var(--cp-duration-fast) ease;
+}
+
+.cp-toggle-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--cp-radius-full);
+  background: var(--cp-toggle-thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translateX(0);
+  transition: transform var(--cp-duration-normal) var(--cp-ease-spring);
+}
+
+.cp-toggle[aria-checked="true"] {
+  background: var(--cp-accent);
+  border-color: transparent;
+}
+
+.cp-toggle[aria-checked="true"] .cp-toggle-thumb {
+  transform: translateX(14px);
+}
+
+.cp-toggle:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 5.11 Compact Select (Preferences) */
+.cp-select {
+  height: var(--cp-control-lg);
+  padding: 0 var(--cp-space-6) 0 var(--cp-space-2-5);
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border);
+  background-color: var(--cp-control-bg);
+  background-image: linear-gradient(45deg, transparent 50%, var(--cp-text-secondary) 50%),
+    linear-gradient(135deg, var(--cp-text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 13px) center, calc(100% - 8px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--cp-text);
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-weight-medium);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--cp-duration-instant) ease,
+    border-color var(--cp-duration-instant) ease;
+}
+
+.cp-select:hover:not(:disabled) {
+  background-color: var(--cp-control-hover);
+}
+
+.cp-select:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* 5.12 Setting Row (Preferences) */
+.cp-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-2-5) var(--cp-space-2-5);
+  border-radius: var(--cp-radius-md);
+  transition: background-color var(--cp-duration-instant) ease;
+}
+
+.cp-setting-row:hover {
+  background: var(--cp-row-hover);
+}
+
+.cp-setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cp-space-0-5);
+  min-width: 0;
+}
+
+.cp-setting-label {
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-md);
+  font-weight: var(--cp-weight-medium);
+  color: var(--cp-text);
+  line-height: var(--cp-leading-tight);
+}
+
+.cp-setting-desc {
+  font-family: var(--cp-font);
+  font-size: var(--cp-text-sm);
+  color: var(--cp-text-secondary);
+  line-height: var(--cp-leading-normal);
+}
+
+/* --------------------------------------------------------------------------
+   6. COMPOSITE PALETTE COMPONENTS
+   -------------------------------------------------------------------------- */
+
+/* 6.1 Overlay Backdrop (In-page Shadow DOM mode) */
 .cp-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2147483647;
+  z-index: var(--cp-z-overlay);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding-top: min(14vh, 128px);
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: var(--cp-space-4);
+  padding-right: var(--cp-space-4);
   background: var(--cp-backdrop);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--cp-blur-backdrop));
+  -webkit-backdrop-filter: blur(var(--cp-blur-backdrop));
   font-family: var(--cp-font);
   color: var(--cp-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   opacity: 0;
-  transition: opacity 160ms var(--cp-ease-out);
+  transition: opacity var(--cp-duration-normal) var(--cp-ease-out);
   pointer-events: auto;
 }
 
@@ -152,22 +804,22 @@
 
 .cp-backdrop.cp-closing {
   opacity: 0;
-  transition: opacity 120ms var(--cp-ease-in);
+  transition: opacity var(--cp-duration-fast) var(--cp-ease-in);
 }
 
-/* Main Palette Window */
+/* 6.2 Main Palette Window */
 .cp-window {
   position: relative;
   width: 100%;
-  max-width: 660px;
-  max-height: min(500px, 72vh);
+  max-width: var(--cp-window-max-w);
+  max-height: var(--cp-window-max-h);
   display: flex;
   flex-direction: column;
   background: var(--cp-surface);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(var(--cp-blur-surface)) saturate(var(--cp-saturate-surface));
+  -webkit-backdrop-filter: blur(var(--cp-blur-surface)) saturate(var(--cp-saturate-surface));
   border: 1px solid var(--cp-border);
-  border-radius: 14px;
+  border-radius: var(--cp-radius-xl);
   box-shadow: var(--cp-shadow), var(--cp-inner-glow);
   overflow: hidden;
   font-family: var(--cp-font);
@@ -179,11 +831,12 @@
   transform: translateY(-10px) scale(0.975);
   transition:
     opacity 180ms var(--cp-ease-spring),
-    transform 220ms var(--cp-ease-spring);
+    transform var(--cp-duration-enter) var(--cp-ease-spring);
   will-change: transform, opacity;
 }
 
-.cp-backdrop.cp-open .cp-window {
+.cp-backdrop.cp-open .cp-window,
+.cp-window.cp-window-static {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
@@ -192,14 +845,14 @@
   opacity: 0;
   transform: translateY(-6px) scale(0.98);
   transition:
-    opacity 115ms var(--cp-ease-in),
-    transform 115ms var(--cp-ease-in);
+    opacity var(--cp-duration-fast) var(--cp-ease-in),
+    transform var(--cp-duration-fast) var(--cp-ease-in);
 }
 
-/* Popup / Standalone Mode */
+/* 6.3 Popup / Standalone Mode */
 .cp-popup-shell {
-  width: 640px;
-  height: 480px;
+  width: var(--cp-popup-w);
+  height: var(--cp-popup-h);
   background: var(--cp-surface);
   font-family: var(--cp-font);
   color: var(--cp-text);
@@ -229,12 +882,12 @@
   transition: none;
 }
 
-/* Search Header */
+/* 6.4 Search Header */
 .cp-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 16px;
+  gap: var(--cp-space-2-5);
+  padding: 13px var(--cp-space-4);
   border-bottom: 1px solid var(--cp-border-subtle);
   flex-shrink: 0;
 }
@@ -257,8 +910,8 @@
   outline: none;
   color: var(--cp-text);
   font-family: var(--cp-font);
-  font-size: 16px;
-  font-weight: 450;
+  font-size: var(--cp-text-lg);
+  font-weight: var(--cp-weight-regular);
   line-height: 22px;
   caret-color: var(--cp-accent);
 }
@@ -271,14 +924,16 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: var(--cp-control-sm);
+  height: var(--cp-control-sm);
+  border-radius: var(--cp-radius-sm);
   border: none;
   background: var(--cp-kbd-bg);
   color: var(--cp-text-secondary);
   cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
+  transition:
+    background var(--cp-duration-fast) ease,
+    color var(--cp-duration-fast) ease;
 }
 
 .cp-clear-btn.cp-visible {
@@ -290,12 +945,12 @@
   color: var(--cp-text);
 }
 
-/* Results List */
+/* 6.5 Results List & Section Labels */
 .cp-list {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px 8px 8px;
+  padding: var(--cp-space-1-5) var(--cp-space-2) var(--cp-space-2);
   scroll-behavior: smooth;
 }
 
@@ -309,7 +964,7 @@
 
 .cp-list::-webkit-scrollbar-thumb {
   background: var(--cp-scrollbar);
-  border-radius: 999px;
+  border-radius: var(--cp-radius-full);
 }
 
 .cp-list::-webkit-scrollbar-thumb:hover {
@@ -317,31 +972,31 @@
 }
 
 .cp-section-label {
-  padding: 8px 10px 5px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  padding: var(--cp-space-2) var(--cp-space-2-5) 5px;
+  font-size: var(--cp-text-xs);
+  font-weight: var(--cp-weight-semibold);
+  letter-spacing: var(--cp-tracking-wide);
   text-transform: uppercase;
   color: var(--cp-text-muted);
   user-select: none;
 }
 
-/* Individual Row */
+/* 6.6 Individual Result Row */
 .cp-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 9px;
+  gap: var(--cp-space-2-5);
+  padding: var(--cp-space-2) var(--cp-space-2-5);
+  border-radius: var(--cp-radius-md);
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
   transition:
-    background-color 100ms ease,
-    border-color 100ms ease,
-    opacity 150ms ease,
-    transform 150ms var(--cp-ease-out);
+    background-color var(--cp-duration-instant) ease,
+    border-color var(--cp-duration-instant) ease,
+    opacity var(--cp-duration-normal) ease,
+    transform var(--cp-duration-normal) var(--cp-ease-out);
 }
 
 .cp-item:hover {
@@ -363,55 +1018,17 @@
   transform: translateX(8px) scale(0.98);
 }
 
-/* Row Icon / Favicon */
-.cp-item-icon {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background: var(--cp-kbd-bg);
-  color: var(--cp-text-secondary);
-  overflow: hidden;
-}
-
-.cp-item-icon img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  border-radius: 3px;
-}
-
-.cp-item-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.cp-item-icon.cp-icon-command {
-  background: var(--cp-accent-soft);
-  color: var(--cp-accent-text);
-}
-
-.cp-item-icon.cp-icon-nav {
-  background: var(--cp-blue-soft);
-  color: var(--cp-blue);
-}
-
-/* Row Text */
 .cp-item-main {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--cp-space-2);
 }
 
 .cp-item-title {
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: var(--cp-text-md);
+  font-weight: var(--cp-weight-medium);
   color: var(--cp-text);
   white-space: nowrap;
   overflow: hidden;
@@ -420,7 +1037,7 @@
 }
 
 .cp-item-subtitle {
-  font-size: 12px;
+  font-size: var(--cp-text-sm);
   color: var(--cp-text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -429,17 +1046,7 @@
   min-width: 0;
 }
 
-.cp-match {
-  background: transparent;
-  color: var(--cp-text);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--cp-accent);
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1.5px;
-}
-
-/* Right-side Badges & Hover Quick Actions */
+/* 6.7 Right-side Badges & Hover Quick Actions */
 .cp-item-meta {
   display: flex;
   align-items: center;
@@ -447,49 +1054,11 @@
   flex-shrink: 0;
 }
 
-.cp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 14px;
-  letter-spacing: 0.01em;
-}
-
-.cp-pill-active {
-  background: var(--cp-green-soft);
-  color: var(--cp-green);
-}
-
-.cp-pill-sleep {
-  background: var(--cp-purple-soft);
-  color: var(--cp-purple);
-}
-
-.cp-pill-pin {
-  background: var(--cp-amber-soft);
-  color: var(--cp-amber);
-}
-
-.cp-pill-muted {
-  background: var(--cp-danger-soft);
-  color: var(--cp-danger);
-}
-
-.cp-pill-audio {
-  background: var(--cp-blue-soft);
-  color: var(--cp-blue);
-}
-
-/* Subtle Hover Action Buttons */
 .cp-quick-actions {
   display: none;
   align-items: center;
-  gap: 2px;
-  margin-left: 2px;
+  gap: var(--cp-space-0-5);
+  margin-left: var(--cp-space-0-5);
 }
 
 .cp-item:hover .cp-quick-actions,
@@ -498,9 +1067,9 @@
 }
 
 .cp-quick-btn {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: var(--cp-control-md);
+  height: var(--cp-control-md);
+  border-radius: var(--cp-radius-sm);
   border: none;
   background: transparent;
   color: var(--cp-text-secondary);
@@ -508,7 +1077,10 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 100ms ease, color 100ms ease, transform 100ms ease;
+  transition:
+    background var(--cp-duration-instant) ease,
+    color var(--cp-duration-instant) ease,
+    transform var(--cp-duration-instant) ease;
 }
 
 .cp-quick-btn:hover {
@@ -526,40 +1098,40 @@
   height: 13.5px;
 }
 
-/* Empty State */
+/* 6.8 Empty State */
 .cp-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  padding: var(--cp-space-10) var(--cp-space-5);
   text-align: center;
   color: var(--cp-text-secondary);
-  gap: 6px;
+  gap: var(--cp-space-1-5);
 }
 
 .cp-empty-title {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--cp-text-md);
+  font-weight: var(--cp-weight-medium);
   color: var(--cp-text);
 }
 
 .cp-empty-hint {
-  font-size: 12px;
+  font-size: var(--cp-text-sm);
   color: var(--cp-text-muted);
 }
 
-/* Footer Bar (Raycast Signature) */
+/* 6.9 Footer Bar (Raycast Signature) */
 .cp-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
+  gap: var(--cp-space-3);
+  padding: var(--cp-space-2) var(--cp-space-3-5);
   background: var(--cp-surface-footer);
   border-top: 1px solid var(--cp-border-subtle);
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--cp-text-sm);
   color: var(--cp-text-secondary);
   user-select: none;
 }
@@ -567,78 +1139,42 @@
 .cp-footer-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--cp-space-2);
   min-width: 0;
   overflow: hidden;
-}
-
-.cp-brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cp-accent);
-  box-shadow: 0 0 8px var(--cp-accent-soft);
-  flex-shrink: 0;
 }
 
 .cp-status-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12px;
+  font-size: var(--cp-text-sm);
   color: var(--cp-text-secondary);
-}
-
-.cp-toast {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--cp-green-soft);
-  color: var(--cp-green);
-  font-size: 11.5px;
-  font-weight: 550;
-  animation: cp-toast-in 180ms var(--cp-ease-spring);
-}
-
-.cp-toast.cp-toast-error {
-  background: var(--cp-danger-soft);
-  color: var(--cp-danger);
-}
-
-@keyframes cp-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 .cp-footer-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--cp-space-2-5);
   flex-shrink: 0;
 }
 
 .cp-footer-action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
-  border-radius: 6px;
+  gap: var(--cp-space-1-5);
+  padding: 3px var(--cp-space-1-5);
+  border-radius: var(--cp-radius-sm);
   border: none;
   background: transparent;
   color: var(--cp-text-secondary);
   font-family: var(--cp-font);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-weight-medium);
   cursor: pointer;
-  transition: background 100ms ease, color 100ms ease;
+  transition:
+    background var(--cp-duration-instant) ease,
+    color var(--cp-duration-instant) ease;
 }
 
 .cp-footer-action:hover,
@@ -647,50 +1183,20 @@
   color: var(--cp-text);
 }
 
-.cp-footer-divider {
-  width: 1px;
-  height: 14px;
-  background: var(--cp-border);
-}
-
-/* Keyboard Badges */
-.cp-kbd-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.cp-kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 5px;
-  background: var(--cp-kbd-bg);
-  border: 1px solid var(--cp-kbd-border);
-  font-family: var(--cp-font);
-  font-size: 11px;
-  font-weight: 550;
-  line-height: 1;
-  color: var(--cp-kbd-text);
-}
-
-/* Raycast-style Action Panel Popover (Cmd/Ctrl + K) */
+/* 6.10 Raycast-style Action Panel Popover (Cmd/Ctrl + K) */
 .cp-action-panel {
   position: absolute;
-  right: 12px;
+  right: var(--cp-space-3);
   bottom: 44px;
-  width: 272px;
+  width: var(--cp-panel-w);
   background: var(--cp-surface-elevated);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(var(--cp-blur-surface)) saturate(var(--cp-saturate-surface));
+  -webkit-backdrop-filter: blur(var(--cp-blur-surface)) saturate(var(--cp-saturate-surface));
   border: 1px solid var(--cp-border);
-  border-radius: 11px;
+  border-radius: var(--cp-radius-lg);
   box-shadow: var(--cp-popover-shadow);
-  padding: 6px;
-  z-index: 20;
+  padding: var(--cp-space-1-5);
+  z-index: var(--cp-z-popover);
   transform-origin: bottom right;
   opacity: 0;
   transform: translateY(6px) scale(0.95);
@@ -707,30 +1213,30 @@
 }
 
 .cp-action-panel-header {
-  padding: 5px 8px 6px;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 5px var(--cp-space-2) var(--cp-space-1-5);
+  font-size: var(--cp-text-xs);
+  font-weight: var(--cp-weight-semibold);
   color: var(--cp-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   border-bottom: 1px solid var(--cp-border-subtle);
-  margin-bottom: 4px;
+  margin-bottom: var(--cp-space-1);
 }
 
 .cp-action-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 480;
+  gap: var(--cp-space-2);
+  padding: 7px var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  font-size: var(--cp-text-md);
+  font-weight: var(--cp-weight-regular);
   color: var(--cp-text);
   cursor: pointer;
   user-select: none;
-  transition: background 90ms ease;
+  transition: background var(--cp-duration-instant) ease;
 }
 
 .cp-action-row:hover,
@@ -750,7 +1256,7 @@
 .cp-action-row-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--cp-space-2);
   min-width: 0;
 }
 
@@ -761,13 +1267,18 @@
   opacity: 0.85;
 }
 
-/* Reduced Motion Support */
+/* --------------------------------------------------------------------------
+   7. ACCESSIBILITY — Reduced Motion Support
+   -------------------------------------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
   .cp-backdrop,
   .cp-window,
   .cp-item,
   .cp-action-panel,
-  .cp-toast {
+  .cp-toast,
+  .cp-toggle,
+  .cp-toggle-thumb {
     transition: none !important;
     animation: none !important;
   }

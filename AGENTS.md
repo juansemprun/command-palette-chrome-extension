@@ -11,10 +11,11 @@ Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** usin
 - `manifest.json` — MV3 manifest, `_execute_action` shortcut (`Ctrl+Shift+K` / `Cmd+Shift+K`), minimal permissions.
 - `background/service-worker.js` — Action trigger listener, on-demand script injection, restricted-URL popup fallback, and `chrome.tabs` / `chrome.windows` action handlers.
 - `content/overlay.js` — On-demand Shadow DOM host (`#command-palette-ext-host`), stylesheet loader, open/close transitions, and page focus restoration.
-- `shared/palette-core.js` — Single `CommandPaletteUI` class shared by both overlay and popup (fuzzy search, ranking, keyboard navigation, Raycast-style Action Panel, toasts).
-- `shared/palette.css` — Auto dark/light glassmorphic tokens (`prefers-color-scheme`) and `prefers-reduced-motion` support.
+- `DESIGN.md` — Strict Stitch/`@google/design.md` visual specification (YAML tokens + 8 canonical sections) for the "Raycast Glass" design system.
+- `shared/palette-core.js` — Single `CommandPaletteUI` class, `CommandPaletteUI.primitives` DOM helpers, and `createMockTransport` shared by overlay, popup, and showcase.
+- `shared/palette.css` — Single layered design-system stylesheet (`--cp-*` tokens, auto OS + `[data-theme]` Dark/Light themes, accessibility fallbacks, atomic & composite UI).
 - `popup/popup.html` & `popup/popup.js` — Fallback UI shell for restricted pages (`chrome://`, Web Store, New Tab) and standalone popup window fallback.
-- `docs/` — Architecture guide (`docs/architecture.md`), indexed decision log (`docs/decisions.md`), animated SVGs (`docs/assets/`), and interactive HTML playground (`docs/index.html`).
+- `docs/` — Architecture guide (`docs/architecture.md`), indexed decision log (`docs/decisions.md`), animated SVGs (`docs/assets/`), architecture playground (`docs/index.html`), and interactive design system showcase (`docs/design-system.html`).
 
 ## Active Architectural Invariants
 
@@ -24,6 +25,7 @@ Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** usin
 4. **Shadow DOM Isolation & Max Stacking (`DEC-004`)**: The in-page overlay must mount inside `#command-palette-ext-host` with `all: initial`, `z-index: 2147483647` ($2^{31}-1$), and an isolated Shadow DOM loading `shared/palette.css` so host and palette styles never collide. Also stop `keydown` propagation inside the palette so host shortcuts do not hijack input.
 5. **Single Shared UI Core (`DEC-005`)**: All search, rendering, shortcut, and Action Panel features belong in `shared/palette-core.js` (`CommandPaletteUI`) so overlay mode and popup mode stay 100% feature-identical.
 6. **Safe Tab Sleeping (`DEC-006`)**: Use native `chrome.tabs.discard`. Never discard the active tab; bulk sleep (`SLEEP_OTHER_TABS`) must skip active, pinned, audible, and already-discarded tabs.
+7. **Design System Source of Truth (`DEC-008`)**: Follow `DESIGN.md` and use `--cp-*` CSS custom properties in `shared/palette.css` + `CommandPaletteUI.primitives` in `shared/palette-core.js` for all UI additions. Keep all styles in single-file `shared/palette.css` (no `@import`) and support both Dark/Light themes, `:focus-visible`, `prefers-reduced-motion`, and `prefers-reduced-transparency`.
 
 ## Shared Memory & Decision Workflow
 

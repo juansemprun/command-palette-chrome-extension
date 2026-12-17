@@ -23,8 +23,12 @@
     duplicate: 'M8 8h12v12H8zM4 16V4h12',
     incognito: 'M3 11h18M5 11l2-6h10l2 6M8.5 16.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm7 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     arrowRight: 'M5 12h14M13 5l7 7-7 7',
+    arrowLeft: 'M19 12H5M11 19l-7-7 7-7',
     trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',
-    sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z'
+    sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z',
+    sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+    check: 'M20 6L9 17l-5-5',
+    sun: 'M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'
   };
 
   function createIcon(name) {
@@ -35,22 +39,127 @@
     svg.setAttribute('stroke-width', '2');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', ICON_PATHS[name] || ICON_PATHS.globe);
     svg.appendChild(path);
     return svg;
   }
 
+  function createKbd(key) {
+    const kbd = document.createElement('kbd');
+    kbd.className = 'cp-kbd';
+    kbd.textContent = key;
+    return kbd;
+  }
+
   function createKbdGroup(keys) {
     const group = document.createElement('span');
     group.className = 'cp-kbd-group';
     for (const key of keys) {
-      const kbd = document.createElement('kbd');
-      kbd.className = 'cp-kbd';
-      kbd.textContent = key;
-      group.appendChild(kbd);
+      group.appendChild(createKbd(key));
     }
     return group;
+  }
+
+  function createPill(label, variant = 'active') {
+    const pill = document.createElement('span');
+    pill.className = `cp-pill cp-pill-${variant}`;
+    pill.textContent = label;
+    return pill;
+  }
+
+  function createQuickButton({ icon, title = '', danger = false, onClick = null }) {
+    const btn = document.createElement('button');
+    btn.className = danger ? 'cp-quick-btn cp-quick-danger' : 'cp-quick-btn';
+    btn.type = 'button';
+    if (title) {
+      btn.title = title;
+      btn.setAttribute('aria-label', title);
+    }
+    btn.appendChild(createIcon(icon));
+    if (onClick) btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  function createChip({ label, icon = null, active = false, onClick = null }) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = active ? 'cp-chip cp-chip-active' : 'cp-chip';
+    chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (icon) chip.appendChild(createIcon(icon));
+    const text = document.createElement('span');
+    text.textContent = label;
+    chip.appendChild(text);
+    if (onClick) chip.addEventListener('click', onClick);
+    return chip;
+  }
+
+  function createButton({ label, icon = null, variant = 'secondary', size = 'md', disabled = false, onClick = null }) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const classes = ['cp-btn'];
+    if (variant !== 'secondary') classes.push(`cp-btn-${variant}`);
+    if (size === 'sm') classes.push('cp-btn-sm');
+    btn.className = classes.join(' ');
+    btn.disabled = Boolean(disabled);
+    if (icon) btn.appendChild(createIcon(icon));
+    if (label) {
+      const span = document.createElement('span');
+      span.textContent = label;
+      btn.appendChild(span);
+    }
+    if (onClick) btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  function createToggle({ checked = false, label = 'Toggle setting', disabled = false, onChange = null }) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cp-toggle';
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-checked', checked ? 'true' : 'false');
+    btn.setAttribute('aria-label', label);
+    btn.disabled = Boolean(disabled);
+    const thumb = document.createElement('span');
+    thumb.className = 'cp-toggle-thumb';
+    btn.appendChild(thumb);
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const next = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', next ? 'true' : 'false');
+      onChange?.(next);
+    });
+    return btn;
+  }
+
+  function createSelect({ options = [], value = '', label = 'Select option', disabled = false, onChange = null }) {
+    const select = document.createElement('select');
+    select.className = 'cp-select';
+    select.setAttribute('aria-label', label);
+    select.disabled = Boolean(disabled);
+    for (const opt of options) {
+      const optionEl = document.createElement('option');
+      optionEl.value = typeof opt === 'string' ? opt : opt.value;
+      optionEl.textContent = typeof opt === 'string' ? opt : opt.label;
+      if (optionEl.value === value) optionEl.selected = true;
+      select.appendChild(optionEl);
+    }
+    if (onChange) {
+      select.addEventListener('change', () => onChange(select.value));
+    }
+    return select;
+  }
+
+  function createBackButton({ title = 'Back', onClick = null }) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cp-back-btn';
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    btn.appendChild(createIcon('arrowLeft'));
+    if (onClick) btn.addEventListener('click', onClick);
+    return btn;
   }
 
   function formatDomain(url) {
@@ -228,10 +337,11 @@
   ];
 
   class CommandPaletteUI {
-    constructor({ container, onClose, mode = 'overlay' }) {
+    constructor({ container, onClose, mode = 'overlay', transport = null }) {
       this.container = container;
       this.onClose = onClose;
       this.mode = mode;
+      this.transport = transport || ((msg) => chrome.runtime.sendMessage(msg));
 
       this.tabs = [];
       this.activeTabId = null;
@@ -408,7 +518,7 @@
 
     async refreshTabs() {
       try {
-        const res = await chrome.runtime.sendMessage({ type: 'GET_TABS' });
+        const res = await this.transport({ type: 'GET_TABS' });
         if (res?.ok) {
           this.tabs = res.tabs || [];
           this.activeTabId = res.activeTabId ?? null;
@@ -663,33 +773,18 @@
       if (item.kind === 'tab') {
         const { tab } = item;
         if (tab.active) {
-          const pill = document.createElement('span');
-          pill.className = 'cp-pill cp-pill-active';
-          pill.textContent = 'Active';
-          meta.appendChild(pill);
+          meta.appendChild(createPill('Active', 'active'));
         }
         if (tab.discarded) {
-          const pill = document.createElement('span');
-          pill.className = 'cp-pill cp-pill-sleep';
-          pill.textContent = 'Sleeping';
-          meta.appendChild(pill);
+          meta.appendChild(createPill('Sleeping', 'sleep'));
         }
         if (tab.pinned) {
-          const pill = document.createElement('span');
-          pill.className = 'cp-pill cp-pill-pin';
-          pill.textContent = 'Pinned';
-          meta.appendChild(pill);
+          meta.appendChild(createPill('Pinned', 'pin'));
         }
         if (tab.muted) {
-          const pill = document.createElement('span');
-          pill.className = 'cp-pill cp-pill-muted';
-          pill.textContent = 'Muted';
-          meta.appendChild(pill);
+          meta.appendChild(createPill('Muted', 'muted'));
         } else if (tab.audible) {
-          const pill = document.createElement('span');
-          pill.className = 'cp-pill cp-pill-audio';
-          pill.textContent = 'Playing';
-          meta.appendChild(pill);
+          meta.appendChild(createPill('Playing', 'audio'));
         }
 
         // Subtle hover quick buttons
@@ -697,39 +792,34 @@
         quick.className = 'cp-quick-actions';
 
         if (!tab.active && !tab.discarded) {
-          const sleepBtn = document.createElement('button');
-          sleepBtn.className = 'cp-quick-btn';
-          sleepBtn.type = 'button';
-          sleepBtn.title = `Put tab to sleep (${ALT_KEY}+S)`;
-          sleepBtn.appendChild(createIcon('moon'));
-          sleepBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this._executeTabAction('SLEEP_TAB', tab);
-          });
-          quick.appendChild(sleepBtn);
+          quick.appendChild(createQuickButton({
+            icon: 'moon',
+            title: `Put tab to sleep (${ALT_KEY}+S)`,
+            onClick: (e) => {
+              e.stopPropagation();
+              this._executeTabAction('SLEEP_TAB', tab);
+            }
+          }));
         }
 
-        const pinBtn = document.createElement('button');
-        pinBtn.className = 'cp-quick-btn';
-        pinBtn.type = 'button';
-        pinBtn.title = `${tab.pinned ? 'Unpin' : 'Pin'} tab (${ALT_KEY}+P)`;
-        pinBtn.appendChild(createIcon('pin'));
-        pinBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this._executeTabAction('TOGGLE_PIN', tab);
-        });
-        quick.appendChild(pinBtn);
+        quick.appendChild(createQuickButton({
+          icon: 'pin',
+          title: `${tab.pinned ? 'Unpin' : 'Pin'} tab (${ALT_KEY}+P)`,
+          onClick: (e) => {
+            e.stopPropagation();
+            this._executeTabAction('TOGGLE_PIN', tab);
+          }
+        }));
 
-        const closeBtn = document.createElement('button');
-        closeBtn.className = 'cp-quick-btn cp-quick-danger';
-        closeBtn.type = 'button';
-        closeBtn.title = `Close tab (${ALT_KEY}+W)`;
-        closeBtn.appendChild(createIcon('close'));
-        closeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this._executeTabAction('CLOSE_TAB', tab, row);
-        });
-        quick.appendChild(closeBtn);
+        quick.appendChild(createQuickButton({
+          icon: 'close',
+          title: `Close tab (${ALT_KEY}+W)`,
+          danger: true,
+          onClick: (e) => {
+            e.stopPropagation();
+            this._executeTabAction('CLOSE_TAB', tab, row);
+          }
+        }));
 
         meta.appendChild(quick);
       }
@@ -1052,7 +1142,7 @@
 
     async _sendAction(payload) {
       try {
-        const res = await chrome.runtime.sendMessage({
+        const res = await this.transport({
           type: 'EXECUTE_ACTION',
           ...payload
         });
@@ -1214,6 +1304,117 @@
       }
     }
   }
+
+  function createMockTransport(initialTabs = []) {
+    let nextId = 100;
+    let tabs = initialTabs.map((t) => ({ ...t }));
+
+    return async function mockTransport(msg) {
+      if (msg.type === 'GET_TABS') {
+        const active = tabs.find((t) => t.active);
+        return {
+          ok: true,
+          tabs: tabs.map((t) => ({ ...t })),
+          activeTabId: active ? active.id : null
+        };
+      }
+
+      if (msg.type !== 'EXECUTE_ACTION') {
+        return { ok: false, error: 'Unsupported mock message' };
+      }
+
+      const activeTab = tabs.find((t) => t.active) || tabs[0];
+      const target = msg.tabId ? tabs.find((t) => t.id === msg.tabId) : activeTab;
+
+      switch (msg.action) {
+        case 'SWITCH_TAB': {
+          if (!target) return { ok: false, error: 'Tab not found' };
+          tabs.forEach((t) => { t.active = t.id === target.id; });
+          target.discarded = false;
+          return { ok: true, toast: `Switched to "${target.title}"` };
+        }
+        case 'CLOSE_TAB': {
+          if (!target) return { ok: false, error: 'Tab not found' };
+          tabs = tabs.filter((t) => t.id !== target.id);
+          if (target.active && tabs.length > 0) tabs[0].active = true;
+          return { ok: true, toast: 'Tab closed' };
+        }
+        case 'SLEEP_TAB': {
+          if (!target || target.active) return { ok: false, error: 'Cannot sleep the active tab' };
+          target.discarded = true;
+          return { ok: true, toast: 'Tab put to sleep' };
+        }
+        case 'SLEEP_OTHER_TABS': {
+          let count = 0;
+          tabs.forEach((t) => {
+            if (!t.active && !t.pinned && !t.audible && !t.discarded) {
+              t.discarded = true;
+              count += 1;
+            }
+          });
+          return { ok: true, toast: count > 0 ? `Put ${count} ${count === 1 ? 'tab' : 'tabs'} to sleep` : 'No eligible tabs to sleep' };
+        }
+        case 'TOGGLE_PIN': {
+          if (!target) return { ok: false, error: 'Tab not found' };
+          target.pinned = !target.pinned;
+          return { ok: true, toast: target.pinned ? 'Tab pinned' : 'Tab unpinned' };
+        }
+        case 'TOGGLE_MUTE': {
+          if (!target) return { ok: false, error: 'Tab not found' };
+          target.muted = !target.muted;
+          return { ok: true, toast: target.muted ? 'Tab muted' : 'Tab unmuted' };
+        }
+        case 'DUPLICATE_TAB': {
+          if (!target) return { ok: false, error: 'Tab not found' };
+          const copy = { ...target, id: ++nextId, active: false, pinned: false, discarded: false };
+          tabs.push(copy);
+          return { ok: true, toast: 'Tab duplicated' };
+        }
+        case 'RELOAD_TAB':
+          return { ok: true, toast: 'Tab reloaded' };
+        case 'NEW_TAB': {
+          tabs.push({
+            id: ++nextId,
+            title: 'New Tab',
+            url: 'chrome://newtab',
+            active: false,
+            pinned: false,
+            audible: false,
+            muted: false,
+            discarded: false,
+            currentWindow: true
+          });
+          return { ok: true, toast: 'Opened new tab' };
+        }
+        case 'OPEN_URL':
+          return { ok: true, toast: `Opened ${msg.url}` };
+        case 'SEARCH_WEB':
+          return { ok: true, toast: `Searching Google for "${msg.query}"` };
+        case 'NEW_INCOGNITO':
+          return { ok: true, toast: 'Opened Incognito window' };
+        default:
+          return { ok: false, error: 'Unknown action' };
+      }
+    };
+  }
+
+  CommandPaletteUI.primitives = {
+    ICON_PATHS,
+    MOD_KEY,
+    ALT_KEY,
+    createIcon,
+    createKbd,
+    createKbdGroup,
+    createPill,
+    createQuickButton,
+    createChip,
+    createButton,
+    createToggle,
+    createSelect,
+    createBackButton,
+    renderHighlightedText
+  };
+  CommandPaletteUI.createMockTransport = createMockTransport;
 
   globalScope.CommandPaletteUI = CommandPaletteUI;
 })(globalThis);

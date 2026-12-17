@@ -13,6 +13,7 @@
 | [DEC-005](#dec-005-single-shared-commandpaletteui-core) | Accepted | UI Architecture | Share one `CommandPaletteUI` class (`shared/palette-core.js`) across both Shadow DOM overlay and popup modes. |
 | [DEC-006](#dec-006-native-tab-sleep-via-chrometabsdiscard) | Accepted | Tab Management | Sleep tabs via native `chrome.tabs.discard` while protecting active, pinned, and audible tabs in bulk sleep. |
 | [DEC-007](#dec-007-two-layer-shared-memory-and-decision-skill) | Accepted | Docs & Agent Memory | Pair a concise auto-loaded `AGENTS.md` with an indexed `docs/decisions.md` maintained via `record-decision`. |
+| [DEC-008](#dec-008-raycast-glass-design-system-and-designmd-spec) | Accepted | Design System | Formalize "Raycast Glass" via strict root `DESIGN.md`, single layered `shared/palette.css`, `CommandPaletteUI.primitives`, and `docs/design-system.html`. |
 
 ---
 
@@ -59,3 +60,9 @@
 - **Context:** Multi-session AI-assisted development loses architectural context if decisions live only in chat transcripts, while stuffing full historical rationale into `AGENTS.md` wastes tokens on every turn.
 - **Decision:** Maintain a concise auto-loaded `AGENTS.md` (< 100 lines, active invariants only), an indexed `docs/decisions.md` (fast-scan summary table at lines 1–35 + compact 4-field entries), visual flows in `docs/architecture.md` + `docs/index.html`, and `.agents/skills/record-decision/SKILL.md` for updating decisions.
 - **Why & Trade-offs:** Minimizes baseline context tokens while keeping every architectural "why" one targeted file-range read away for both humans and agents.
+
+### DEC-008: Raycast Glass Design System and DESIGN.md Spec
+- **Status:** Accepted · 2026-12-17
+- **Context:** Visual tokens (typography, spacing, radii, blur, focus rings) were previously scattered as literals across `shared/palette.css`, and upcoming views (sub-views, Preferences) needed reusable primitives without adding build steps or extra Shadow DOM stylesheet loads.
+- **Decision:** Adopt a strict Stitch/`@google/design.md`-compliant root `DESIGN.md`, refactor `shared/palette.css` into a single layered token/primitive stylesheet supporting `prefers-color-scheme`, `[data-theme="dark"|"light"]`, `prefers-reduced-transparency`, and `:focus-visible`, expose `CommandPaletteUI.primitives` + `createMockTransport` in `shared/palette-core.js`, and publish an interactive showcase at `docs/design-system.html`.
+- **Why & Trade-offs:** Zero `@import` FOUC inside Shadow DOM, zero extra `executeScript` files, and live parity between extension UI and showcase; trades multi-file CSS splitting for single-file section discipline.
