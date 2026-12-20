@@ -504,24 +504,43 @@
       win.addEventListener('keydown', this._onKeyDown, true);
     }
 
-    async open() {
+    async open(initialTabs = null) {
       this.query = '';
       this.dom.input.value = '';
       this.dom.clearBtn.classList.remove('cp-visible');
       this.selectedIndex = 0;
       this.closeActionPanel();
-      await this.refreshTabs();
-      requestAnimationFrame(() => {
+      if (initialTabs?.ok) {
+        this._applyTabsResponse(initialTabs);
+      } else {
+        await this.refreshTabs();
+      }
+      this.focusInput();
+    }
+
+    focusInput() {
+      if (this.dom?.input) {
         this.dom.input.focus();
-      });
+      }
+    }
+
+    _applyTabsResponse(res) {
+      this.tabs = res.tabs || [];
+      this.activeTabId = res.activeTabId ?? null;
+      this._computeItems();
+      if (this.selectedIndex >= this.items.length) {
+        this.selectedIndex = Math.max(0, this.items.length - 1);
+      }
+      this._renderList();
+      this._updateFooter();
     }
 
     async refreshTabs() {
       try {
         const res = await this.transport({ type: 'GET_TABS' });
         if (res?.ok) {
-          this.tabs = res.tabs || [];
-          this.activeTabId = res.activeTabId ?? null;
+          this._applyTabsResponse(res);
+          return;
         }
       } catch (err) {
         this.showToast(err?.message || 'Could not load tabs', true);

@@ -68,27 +68,51 @@ async function openFallbackPalette(tab) {
   });
 }
 
+const injectedTabs = new Set();
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  injectedTabs.delete(tabId);
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status === 'loading') {
+    injectedTabs.delete(tabId);
+  }
+});
+
 async function toggleOverlayOnTab(tab) {
   if (!tab?.id || !isInjectableUrl(tab.url)) {
     await openFallbackPalette(tab);
     return;
   }
 
-  // Fast path: content script already injected in this tab
-  try {
-    await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE' });
-    return;
-  } catch {
-    // Not yet injected; proceed to programmatic injection
+  // Pre-fetch tabs immediately in parallel with probe/injection so the overlay
+  // avoids a second GET_TABS round-trip when opening.
+  const tabsPromise = listTabs({ tab }).catch(() => null);
+
+  // Fast path: content script is known to be injected in this tab
+  if (injectedTabs.has(tab.id)) {
+    try {
+      const initialTabs = await tabsPromise;
+      await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE', initialTabs });
+      return;
+    } catch {
+      injectedTabs.delete(tab.id);
+    }
   }
 
   try {
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['shared/palette-core.js', 'content/overlay.js']
-    });
-    await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE' });
+    const [, initialTabs] = await Promise.all([
+      chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['shared/palette-core.js', 'content/overlay.js']
+      }),
+      tabsPromise
+    ]);
+    injectedTabs.add(tab.id);
+    await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_PALETTE', initialTabs });
   } catch {
+    injectedTabs.delete(tab.id);
     await openFallbackPalette(tab);
   }
 }

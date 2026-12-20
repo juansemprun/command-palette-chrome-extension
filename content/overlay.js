@@ -62,27 +62,27 @@
     return cssReadyPromise;
   }
 
-  async function openOverlay() {
-    await ensureMounted();
+  async function openOverlay(initialTabs = null) {
+    const cssReady = ensureMounted();
     if (isOpen && !isAnimatingClose) return;
 
     isAnimatingClose = false;
     isOpen = true;
     previouslyFocused = document.activeElement;
 
+    // Render tab items in parallel with stylesheet loading
+    await Promise.all([cssReady, paletteUI.open(initialTabs)]);
+
+    if (!isOpen || isAnimatingClose) return;
+
     hostEl.style.pointerEvents = 'auto';
     backdropEl.style.display = 'flex';
     backdropEl.classList.remove('cp-closing');
 
-    await paletteUI.open();
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (isOpen && !isAnimatingClose) {
-          backdropEl.classList.add('cp-open');
-        }
-      });
-    });
+    // Flush initial styles so entrance transitions start on the very first frame
+    void backdropEl.offsetWidth;
+    backdropEl.classList.add('cp-open');
+    paletteUI.focusInput();
   }
 
   function closeOverlay() {
@@ -124,11 +124,15 @@
         if (isOpen && !isAnimatingClose) {
           closeOverlay();
         } else {
-          await openOverlay();
+          await openOverlay(message.initialTabs || null);
         }
         sendResponse({ ok: true, open: isOpen });
       })();
       return true;
     }
   });
+
+  // Pre-mount Shadow DOM and begin loading palette.css immediately upon injection
+  // so stylesheet loading overlaps with the incoming TOGGLE_PALETTE message.
+  ensureMounted();
 })();
