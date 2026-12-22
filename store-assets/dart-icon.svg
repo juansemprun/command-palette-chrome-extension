@@ -1,0 +1,46 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="d-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#252833"/>
+      <stop offset="100%" stop-color="#14161D"/>
+    </linearGradient>
+    <linearGradient id="d-wing1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF8566"/>
+      <stop offset="100%" stop-color="#FF4757"/>
+    </linearGradient>
+    <linearGradient id="d-wing2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E63E4D"/>
+      <stop offset="100%" stop-color="#B8293D"/>
+    </linearGradient>
+    <linearGradient id="d-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D8E1EC"/>
+    </linearGradient>
+    <filter id="d-shadow" x="-12%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <!-- 96x96 squircle centered with 16px transparent CWS margin -->
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#d-bg)" filter="url(#d-shadow)"/>
+  <rect x="16.75" y="16.75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Back swept wing -->
+  <path d="M58 63 C50 47, 46 34, 57 32 C64 31, 68 45, 67 60 Z" fill="url(#d-wing2)"/>
+
+  <!-- Tail feathers -->
+  <path d="M50 75 L31 92 C39 92, 48 88, 56 81 Z" fill="url(#d-wing2)"/>
+  <path d="M53 77 L38 97 C46 94, 53 89, 59 82 Z" fill="url(#d-body)" opacity="0.9"/>
+
+  <!-- Sleek body & head -->
+  <path d="M50 76 C56 64, 65 54, 75 50 C81 48, 86 50, 87 55 C88 60, 83 66, 76 72 C68 79, 59 83, 50 76 Z" fill="url(#d-body)"/>
+
+  <!-- Sharp needle beak darting right-up -->
+  <path d="M84 52 L101 44 L86 57 Z" fill="url(#d-wing1)"/>
+
+  <!-- Primary swept coral wing -->
+  <path d="M68 65 C55 57, 36 44, 34 34 C46 36, 62 46, 72 58 C74 61, 71 67, 68 65 Z" fill="url(#d-wing1)"/>
+
+  <!-- Crisp eye -->
+  <circle cx="80.5" cy="54.2" r="2.4" fill="#14161D"/>
+  <circle cx="81.2" cy="53.5" r="0.85" fill="#FFFFFF"/>
+</svg>

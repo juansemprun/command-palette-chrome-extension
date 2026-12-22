@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Command Palette",
-  "version": "0.1.0",
-  "description": "Raycast-inspired command palette for Chrome to quickly switch, open, close, and sleep tabs.",
+  "name": "Dart - Command Palette",
+  "version": "1.0.0",
+  "description": "Keyboard-first command palette to fuzzy-search, switch, pin, mute, close, and sleep browser tabs instantly.",
   "permissions": [
     "tabs",
     "activeTab",
@@ -14,7 +14,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open Command Palette (Ctrl+Shift+K / Cmd+Shift+K)",
+    "default_title": "Open Dart - Command Palette (Ctrl+Shift+K / Cmd+Shift+K)",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",
@@ -30,7 +30,7 @@
         "default": "Ctrl+Shift+K",
         "mac": "Command+Shift+K"
       },
-      "description": "Toggle Command Palette"
+      "description": "Toggle Dart - Command Palette"
     }
   },
   "web_accessible_resources": [

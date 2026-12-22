@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dart — Chrome Web Store Asset Studio</title>
+  <link rel="stylesheet" href="../shared/palette.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: #0b0d12;
+      color: #f8fafc;
+    }
+
+    body.gallery-mode {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .scene-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scene-caption {
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #94a3b8;
+    }
+
+    body.single-mode {
+      overflow: hidden;
+    }
+    body.single-mode .scene-caption { display: none; }
+    body.single-mode .scene-wrapper { gap: 0; }
+
+    /* Shared 1280x800 CWS Screenshot Frame */
+    .cws-shot {
+      width: 1280px;
+      height: 800px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(900px 520px at 50% -80px, rgba(255, 99, 99, 0.20), transparent 65%),
+        radial-gradient(640px 420px at 88% 92%, rgba(99, 102, 241, 0.16), transparent 62%),
+        radial-gradient(560px 380px at 10% 85%, rgba(255, 133, 102, 0.10), transparent 60%),
+        linear-gradient(160deg, #131620 0%, #0c0e14 55%, #090b10 100%);
+    }
+
+    .cws-shot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .shot-header {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 46px 72px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-lockup img {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+
+    .brand-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff7a6b;
+      margin-bottom: 4px;
+    }
+
+    .shot-title {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      color: #f8fafc;
+    }
+
+    .shot-sub {
+      margin: 6px 0 0;
+      font-size: 16px;
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .shortcut-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex: none;
+    }
+
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Browser Chrome Backdrop Frame */
+    .browser-stage {
+      position: relative;
+      z-index: 2;
+      width: 1080px;
+      height: 580px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(30, 34, 46, 0.72) 0%, rgba(16, 18, 26, 0.88) 100%);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 17, 23, 0.75);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex: none;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .traffic-lights span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .traffic-lights span:nth-child(1) { background: #ff5f56; }
+    .traffic-lights span:nth-child(2) { background: #ffbd2e; }
+    .traffic-lights span:nth-child(3) { background: #27c93f; }
+
+    .url-pill {
+      margin-left: 8px;
+      flex: 1;
+      max-width: 420px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .browser-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 34px;
+      background:
+        radial-gradient(500px 260px at 20% 25%, rgba(255, 99, 99, 0.09), transparent 70%),
+        radial-gradient(500px 260px at 80% 75%, rgba(56, 189, 248, 0.08), transparent 70%),
+        rgba(11, 13, 19, 0.55);
+    }
+
+    /* Fake blurred webpage skeleton behind palette */
+    .page-skeleton {
+      position: absolute;
+      inset: 28px 48px;
+      opacity: 0.22;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      pointer-events: none;
+    }
+
+    .skel-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skel-bar {
+      height: 14px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .skel-card {
+      height: 110px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .palette-mount {
+      position: relative;
+      z-index: 3;
+      width: 660px;
+    }
+
+    .palette-mount .cp-root {
+      position: static !important;
+      inset: auto !important;
+      display: block !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      padding: 0 !important;
+    }
+
+    .palette-mount .cp-panel {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* Scene 05: Split Dual Theme */
+    .split-stage {
+      position: relative;
+      z-index: 2;
+      width: 1160px;
+      height: 580px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+      padding-top: 8px;
+    }
+
+    .theme-card {
+      border-radius: 18px;
+      padding: 20px;
+      height: 556px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .theme-card.dark-card {
+      background: linear-gradient(180deg, rgba(24, 27, 37, 0.92), rgba(14, 16, 23, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .theme-card.light-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #e9eef6 100%);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .theme-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dark-card .theme-card-header { color: #e2e8f0; }
+    .light-card .theme-card-header { color: #1e293b; }
+
+    .theme-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dark-card .theme-pill {
+      background: rgba(255, 99, 99, 0.16);
+      color: #ff8566;
+    }
+
+    .light-card .theme-pill {
+      background: rgba(225, 68, 68, 0.12);
+      color: #d63844;
+    }
+
+    .split-palette-mount {
+      width: 100%;
+    }
+
+    .split-palette-mount .cp-root {
+      position: static !important;
+      display: block !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    .split-palette-mount .cp-panel {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    /* Small Promo Tile: 440x280 */
+    .promo-small {
+      width: 440px;
+      height: 280px;
+      position: relative;
+      overflow: hidden;
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(280px 180px at 85% 15%, rgba(255, 99, 99, 0.28), transparent 65%),
+        radial-gradient(240px 180px at 10% 95%, rgba(99, 102, 241, 0.20), transparent 65%),
+        linear-gradient(145deg, #161925 0%, #0d0f16 100%);
+    }
+
+    .promo-small-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .promo-small-top img {
+      width: 58px;
+      height: 58px;
+      display: block;
+    }
+
+    .promo-small h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      line-height: 1.05;
+    }
+
+    .promo-small p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .mini-palette {
+      border-radius: 12px;
+      background: rgba(24, 27, 36, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-input {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: #f1f5f9;
+    }
+
+    .mini-input-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: #ff6363;
+      border-radius: 1px;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: rgba(255, 99, 99, 0.15);
+      border: 1px solid rgba(255, 99, 99, 0.28);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .mini-row span.domain {
+      font-weight: 400;
+      color: #fda4af;
+      font-size: 11px;
+    }
+
+    /* Marquee Promo Tile: 1400x560 */
+    .promo-marquee {
+      width: 1400px;
+      height: 560px;
+      position: relative;
+      overflow: hidden;
+      padding: 0 64px;
+      display: grid;
+      grid-template-columns: 520px 1fr;
+      align-items: center;
+      gap: 48px;
+      background:
+        radial-gradient(640px 420px at 78% 22%, rgba(255, 99, 99, 0.22), transparent 62%),
+        radial-gradient(540px 380px at 14% 88%, rgba(99, 102, 241, 0.18), transparent 64%),
+        linear-gradient(145deg, #141722 0%, #0b0d13 100%);
+    }
+
+    .promo-marquee::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 85% 80% at 60% 50%, #000 35%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .marquee-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .marquee-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .marquee-brand img {
+      width: 64px;
+      height: 64px;
+    }
+
+    .marquee-brand-tag {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff7a6b;
+    }
+
+    .marquee-title {
+      margin: 0;
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      color: #ffffff;
+    }
+
+    .marquee-desc {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .marquee-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .marquee-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .marquee-right {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .marquee-palette-mount {
+      width: 680px;
+      filter: drop-shadow(0 32px 64px rgba(0, 0, 0, 0.65));
+    }
+
+    .marquee-palette-mount .cp-root {
+      position: static !important;
+      display: block !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    .marquee-palette-mount .cp-panel {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  </style>
+</head>
+<body class="gallery-mode">
+  <div id="root"></div>
+
+  <script src="../shared/palette-core.js"></script>
+  <script>
+    const SAMPLE_TABS = [
+      { id: 1, title: 'Design System — Component Tokens', url: 'https://figma.com/file/dart-design-system', active: true, pinned: true, audible: false, muted: false, discarded: false, currentWindow: true },
+      { id: 2, title: 'Pull Request #142 · Fuzzy Search Scoring', url: 'https://github.com/acme/web-app/pull/142', active: false, pinned: false, audible: false, muted: false, discarded: false, currentWindow: true },
+      { id: 3, title: 'Q4 Launch Roadmap & Milestones', url: 'https://linear.app/team/roadmap', active: false, pinned: false, audible: false, muted: false, discarded: false, currentWindow: true },
+      { id: 4, title: 'Lo-Fi Focus Beats · Live Radio', url: 'https://music.youtube.com/watch?v=focus', active: false, pinned: false, audible: true, muted: false, discarded: false, currentWindow: true },
+      { id: 5, title: 'Chrome Extensions Architecture Docs', url: 'https://developer.chrome.com/docs/extensions', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true },
+      { id: 6, title: 'Stripe Billing API Reference', url: 'https://docs.stripe.com/api/subscriptions', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true },
+      { id: 7, title: 'Design Critique Notes — Sprint 14', url: 'https://notion.so/design-critique-sprint-14', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: false },
+      { id: 8, title: 'Localhost Dev Preview (Port 3000)', url: 'http://localhost:3000/dashboard', active: false, pinned: false, audible: false, muted: false, discarded: false, currentWindow: true }
+    ];
+
+    function makeBrowserFrame(urlText, mountEl) {
+      const stage = document.createElement('div');
+      stage.className = 'browser-stage';
+      stage.innerHTML = `
+        <div class="browser-bar">
+          <div class="traffic-lights"><span></span><span></span><span></span></div>
+          <div class="url-pill">${urlText}</div>
+        </div>
+        <div class="browser-body">
+          <div class="page-skeleton">
+            <div class="skel-col">
+              <div class="skel-bar" style="width: 70%"></div>
+              <div class="skel-bar" style="width: 90%"></div>
+              <div class="skel-bar" style="width: 60%"></div>
+              <div class="skel-bar" style="width: 82%"></div>
+              <div class="skel-bar" style="width: 55%"></div>
+            </div>
+            <div class="skel-col">
+              <div class="skel-card"></div>
+              <div class="skel-card"></div>
+              <div class="skel-card"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      stage.querySelector('.browser-body').appendChild(mountEl);
+      return stage;
+    }
+
+    function makeHeader({ eyebrow, title, sub, keys }) {
+      const header = document.createElement('div');
+      header.className = 'shot-header';
+      const keyHtml = keys.map(k => `<span class="keycap">${k}</span>`).join('');
+      header.innerHTML = `
+        <div class="brand-lockup">
+          <img src="./dart-icon.svg" alt="Dart icon" />
+          <div>
+            <div class="brand-eyebrow">${eyebrow}</div>
+            <h1 class="shot-title">${title}</h1>
+            <p class="shot-sub">${sub}</p>
+          </div>
+        </div>
+        <div class="shortcut-badge">${keyHtml}</div>
+      `;
+      return header;
+    }
+
+    async function mountPalette(container, { theme = 'dark', query = '', selectIndex = 0, openActions = false, toast = null, tabs = SAMPLE_TABS }) {
+      const wrap = document.createElement('div');
+      wrap.setAttribute('data-theme', theme);
+      container.appendChild(wrap);
+
+      const ui = new CommandPaletteUI({
+        container: wrap,
+        mode: 'overlay',
+        transport: CommandPaletteUI.createMockTransport(tabs),
+        onClose: () => {}
+      });
+      ui.dom.win.classList.add('cp-window-static');
+      await ui.open();
+
+      if (query) {
+        ui.dom.input.value = query;
+        ui.query = query;
+        ui._computeItems();
+        ui._renderList();
+      }
+      if (selectIndex > 0 && ui.items[selectIndex]) {
+        ui._setSelectedIndex(selectIndex, false);
+      }
+      if (openActions) {
+        ui.openActionPanel();
+      }
+      if (toast) {
+        ui.showToast(toast);
+      }
+      return ui;
+    }
+
+    const SCENES = {
+      '01': {
+        label: '01-hero-fuzzy-search.png (1280×800)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'cws-shot';
+          el.appendChild(makeHeader({
+            eyebrow: 'Dart - Command Palette',
+            title: 'Find any tab in a keystroke',
+            sub: 'Instant fuzzy search across titles, domains, and windows.',
+            keys: ['⌘', '⇧', 'K']
+          }));
+          const mount = document.createElement('div');
+          mount.className = 'palette-mount';
+          el.appendChild(makeBrowserFrame('figma.com/file/dart-design-system', mount));
+          parent.appendChild(el);
+          await mountPalette(mount, { query: 'des', selectIndex: 0 });
+          return el;
+        }
+      },
+      '02': {
+        label: '02-action-panel.png (1280×800)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'cws-shot';
+          el.appendChild(makeHeader({
+            eyebrow: 'Contextual Action Panel',
+            title: 'Every tab action, one shortcut away',
+            sub: 'Switch, sleep, pin, mute, duplicate, copy URL, or close without touching the mouse.',
+            keys: ['⌘', 'K']
+          }));
+          const mount = document.createElement('div');
+          mount.className = 'palette-mount';
+          el.appendChild(makeBrowserFrame('github.com/acme/web-app/pull/142', mount));
+          parent.appendChild(el);
+          await mountPalette(mount, { query: '', selectIndex: 1, openActions: true });
+          return el;
+        }
+      },
+      '03': {
+        label: '03-sleep-tabs.png (1280×800)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'cws-shot';
+          el.appendChild(makeHeader({
+            eyebrow: 'Memory-Friendly Tab Sleeping',
+            title: 'Put idle tabs to sleep instantly',
+            sub: 'Free up RAM in one command while automatically protecting active, pinned, and audio tabs.',
+            keys: ['⌥', 'S']
+          }));
+          const mount = document.createElement('div');
+          mount.className = 'palette-mount';
+          el.appendChild(makeBrowserFrame('linear.app/team/roadmap', mount));
+          parent.appendChild(el);
+          await mountPalette(mount, {
+            query: '',
+            selectIndex: 4,
+            toast: 'Put 3 idle tabs to sleep'
+          });
+          return el;
+        }
+      },
+      '04': {
+        label: '04-quick-url-search.png (1280×800)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'cws-shot';
+          el.appendChild(makeHeader({
+            eyebrow: 'Quick Navigate & Search',
+            title: 'Open any URL or search the web',
+            sub: 'Type any domain or localhost port to jump directly, or search Google in one press.',
+            keys: ['↵']
+          }));
+          const mount = document.createElement('div');
+          mount.className = 'palette-mount';
+          el.appendChild(makeBrowserFrame('developer.chrome.com/docs/extensions', mount));
+          parent.appendChild(el);
+          await mountPalette(mount, { query: 'localhost:3000', selectIndex: 0 });
+          return el;
+        }
+      },
+      '05': {
+        label: '05-themes-everywhere.png (1280×800)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'cws-shot';
+          el.appendChild(makeHeader({
+            eyebrow: 'Adaptive Design · Works Everywhere',
+            title: 'Auto Light & Dark. Works on every page.',
+            sub: 'Matches your OS theme automatically and seamlessly adapts on New Tab & Chrome system pages.',
+            keys: ['Auto', 'Theme']
+          }));
+          const split = document.createElement('div');
+          split.className = 'split-stage';
+
+          const darkCard = document.createElement('div');
+          darkCard.className = 'theme-card dark-card';
+          darkCard.innerHTML = `<div class="theme-card-header"><span>Dark Mode</span><span class="theme-pill">In-Page Overlay</span></div>`;
+          const darkMount = document.createElement('div');
+          darkMount.className = 'split-palette-mount';
+          darkCard.appendChild(darkMount);
+
+          const lightCard = document.createElement('div');
+          lightCard.className = 'theme-card light-card';
+          lightCard.innerHTML = `<div class="theme-card-header"><span>Light Mode</span><span class="theme-pill">Works on chrome:// too</span></div>`;
+          const lightMount = document.createElement('div');
+          lightMount.className = 'split-palette-mount';
+          lightCard.appendChild(lightMount);
+
+          split.appendChild(darkCard);
+          split.appendChild(lightCard);
+          el.appendChild(split);
+          parent.appendChild(el);
+
+          await mountPalette(darkMount, { theme: 'dark', query: '', selectIndex: 1 });
+          await mountPalette(lightMount, { theme: 'light', query: '', selectIndex: 2 });
+          return el;
+        }
+      },
+      'small-promo': {
+        label: 'small-promo-440x280.png (440×280)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'promo-small';
+          el.innerHTML = `
+            <div class="promo-small-top">
+              <img src="./dart-icon.svg" alt="Dart icon" />
+              <div>
+                <h1>Dart</h1>
+                <p>Command Palette for Chrome</p>
+              </div>
+            </div>
+            <div class="mini-palette">
+              <div class="mini-input">
+                <span class="mini-input-left">
+                  <span style="color:#ff7a6b;">⌕</span>
+                  <span>design</span><span class="mini-cursor"></span>
+                </span>
+                <span class="keycap" style="height:20px;min-width:20px;font-size:10px;">⌘⇧K</span>
+              </div>
+              <div class="mini-row">
+                <span>Design System — Tokens</span>
+                <span class="domain">figma.com</span>
+              </div>
+            </div>
+          `;
+          parent.appendChild(el);
+          return el;
+        }
+      },
+      'marquee-promo': {
+        label: 'marquee-promo-1400x560.png (1400×560)',
+        async render(parent) {
+          const el = document.createElement('div');
+          el.className = 'promo-marquee';
+          el.innerHTML = `
+            <div class="marquee-left">
+              <div class="marquee-brand">
+                <img src="./dart-icon.svg" alt="Dart icon" />
+                <span class="marquee-brand-tag">Chrome Extension</span>
+              </div>
+              <h1 class="marquee-title">Dart - Command Palette</h1>
+              <p class="marquee-desc">Search, switch, organize, and sleep Chrome tabs without ever lifting your hands from the keyboard.</p>
+              <div class="marquee-pills">
+                <span class="marquee-pill">Fuzzy Tab Search</span>
+                <span class="marquee-pill">Action Panel (⌘K)</span>
+                <span class="marquee-pill">Smart Tab Sleep</span>
+                <span class="marquee-pill">Zero Data Collected</span>
+              </div>
+            </div>
+            <div class="marquee-right">
+              <div class="marquee-palette-mount"></div>
+            </div>
+          `;
+          parent.appendChild(el);
+          const mount = el.querySelector('.marquee-palette-mount');
+          await mountPalette(mount, { query: 'des', selectIndex: 0 });
+          return el;
+        }
+      }
+    };
+
+    (async () => {
+      const params = new URLSearchParams(window.location.search);
+      const scene = params.get('scene');
+      const root = document.getElementById('root');
+
+      if (scene && SCENES[scene]) {
+        document.documentElement.className = 'single-mode';
+        document.body.className = 'single-mode';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'scene-wrapper';
+        root.appendChild(wrapper);
+        const el = await SCENES[scene].render(wrapper);
+        el.setAttribute('role', 'region');
+        el.setAttribute('aria-label', 'scene-target');
+        window.__STUDIO_READY = true;
+      } else {
+        for (const [id, def] of Object.entries(SCENES)) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'scene-wrapper';
+          const cap = document.createElement('div');
+          cap.className = 'scene-caption';
+          cap.textContent = `${id} → ${def.label}`;
+          wrapper.appendChild(cap);
+          root.appendChild(wrapper);
+          const el = await def.render(wrapper);
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-label', `scene-${id}`);
+        }
+        window.__STUDIO_READY = true;
+      }
+    })();
+  </script>
+</body>
+</html>
