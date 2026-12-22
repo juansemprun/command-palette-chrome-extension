@@ -14,6 +14,7 @@
 | [DEC-006](#dec-006-native-tab-sleep-via-chrometabsdiscard) | Accepted | Tab Management | Sleep tabs via native `chrome.tabs.discard` while protecting active, pinned, and audible tabs in bulk sleep. |
 | [DEC-007](#dec-007-two-layer-shared-memory-and-decision-skill) | Accepted | Docs & Agent Memory | Pair a concise auto-loaded `AGENTS.md` with an indexed `docs/decisions.md` maintained via `record-decision`. |
 | [DEC-008](#dec-008-raycast-glass-design-system-and-designmd-spec) | Accepted | Design System | Formalize "Raycast Glass" via strict root `DESIGN.md`, single layered `shared/palette.css`, `CommandPaletteUI.primitives`, and `docs/design-system.html`. |
+| [DEC-009](#dec-009-cws-brand-gh-pages-isolation-and-release-packaging) | Accepted | Publishing & Brand | Ship as `Dart - Command Palette` (Hummingbird mascot), isolate public `privacy.html`/landing on orphan `gh-pages`, and package runtime-only ZIPs via `scripts/package-extension.sh`. |
 
 ---
 
@@ -66,3 +67,9 @@
 - **Context:** Visual tokens (typography, spacing, radii, blur, focus rings) were previously scattered as literals across `shared/palette.css`, and upcoming views (sub-views, Preferences) needed reusable primitives without adding build steps or extra Shadow DOM stylesheet loads.
 - **Decision:** Adopt a strict Stitch/`@google/design.md`-compliant root `DESIGN.md`, refactor `shared/palette.css` into a single layered token/primitive stylesheet supporting `prefers-color-scheme`, `[data-theme="dark"|"light"]`, `prefers-reduced-transparency`, and `:focus-visible`, expose `CommandPaletteUI.primitives` + `createMockTransport` in `shared/palette-core.js`, and publish an interactive showcase at `docs/design-system.html`.
 - **Why & Trade-offs:** Zero `@import` FOUC inside Shadow DOM, zero extra `executeScript` files, and live parity between extension UI and showcase; trades multi-file CSS splitting for single-file section discipline.
+
+### DEC-009: CWS Brand, `gh-pages` Isolation, and Release Packaging
+- **Status:** Accepted · 2026-12-22
+- **Context:** Publishing to the Chrome Web Store requires a distinctive trademark-safe name (removing `"Raycast-inspired"`), a publicly accessible privacy policy URL, store graphics, and a clean runtime-only ZIP without exposing internal developer architecture docs (`docs/`) on the public website.
+- **Decision:** Brand the extension `Dart - Command Palette` (hyphenated `-`, geometric Hummingbird mascot), track all CWS dashboard metadata in root `CHROMEWEBSTORE.md`, generate store screenshots/promo tiles deterministically via `store-assets/studio.html`, package clean runtime-only ZIPs with `scripts/package-extension.sh`, and serve public pages (`index.html`, `privacy.html`, `dart-icon.svg`) exclusively from an orphan `gh-pages` branch so `docs/` stays strictly internal.
+- **Why & Trade-offs:** Keeps `DEC-001` zero-build intact, prevents accidental exposure of internal `docs/` on GitHub Pages, and makes future CWS releases repeatable; requires updating `gh-pages` separately when changing the public privacy policy.

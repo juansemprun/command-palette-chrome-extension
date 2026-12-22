@@ -15,7 +15,10 @@ Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** usin
 - `shared/palette-core.js` — Single `CommandPaletteUI` class, `CommandPaletteUI.primitives` DOM helpers, and `createMockTransport` shared by overlay, popup, and showcase.
 - `shared/palette.css` — Single layered design-system stylesheet (`--cp-*` tokens, auto OS + `[data-theme]` Dark/Light themes, accessibility fallbacks, atomic & composite UI).
 - `popup/popup.html` & `popup/popup.js` — Fallback UI shell for restricted pages (`chrome://`, Web Store, New Tab) and standalone popup window fallback.
-- `docs/` — Architecture guide (`docs/architecture.md`), indexed decision log (`docs/decisions.md`), animated SVGs (`docs/assets/`), architecture playground (`docs/index.html`), and interactive design system showcase (`docs/design-system.html`).
+- `docs/` — Internal-only developer documentation: architecture guide (`docs/architecture.md`), indexed decision log (`docs/decisions.md`), animated SVGs (`docs/assets/`), architecture playground (`docs/index.html`), and design system showcase (`docs/design-system.html`).
+- `CHROMEWEBSTORE.md` — Single source of truth for Chrome Web Store listing copy, permission justifications, privacy disclosures, and release history.
+- `scripts/package-extension.sh` — Pre-flight validator and zero-build runtime ZIP packager (`dist/dart-command-palette-v<version>.zip`).
+- `store-assets/` — Master Hummingbird SVGs (`dart-icon*.svg`), deterministic `studio.html`, and captured CWS screenshots/promo tiles (excluded from release ZIP).
 
 ## Active Architectural Invariants
 
@@ -26,6 +29,7 @@ Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** usin
 5. **Single Shared UI Core (`DEC-005`)**: All search, rendering, shortcut, and Action Panel features belong in `shared/palette-core.js` (`CommandPaletteUI`) so overlay mode and popup mode stay 100% feature-identical.
 6. **Safe Tab Sleeping (`DEC-006`)**: Use native `chrome.tabs.discard`. Never discard the active tab; bulk sleep (`SLEEP_OTHER_TABS`) must skip active, pinned, audible, and already-discarded tabs.
 7. **Design System Source of Truth (`DEC-008`)**: Follow `DESIGN.md` and use `--cp-*` CSS custom properties in `shared/palette.css` + `CommandPaletteUI.primitives` in `shared/palette-core.js` for all UI additions. Keep all styles in single-file `shared/palette.css` (no `@import`) and support both Dark/Light themes, `:focus-visible`, `prefers-reduced-motion`, and `prefers-reduced-transparency`.
+8. **Internal Docs vs. Public `gh-pages` & CWS Brand (`DEC-009`)**: Keep `docs/` strictly for internal developer documentation — never point GitHub Pages at `main /docs` or add public store pages to `docs/`. Host public-facing pages (`index.html`, `privacy.html`, `dart-icon.svg`) exclusively on the orphan `gh-pages` branch. Keep store copy trademark-safe (no `"Raycast"` mentions) and use the hyphenated brand name `Dart - Command Palette`.
 
 ## Shared Memory & Decision Workflow
 
