@@ -13,8 +13,9 @@
 | [DEC-005](#dec-005-single-shared-commandpaletteui-core) | Accepted | UI Architecture | Share one `CommandPaletteUI` class (`shared/palette-core.js`) across both Shadow DOM overlay and popup modes. |
 | [DEC-006](#dec-006-native-tab-sleep-via-chrometabsdiscard) | Accepted | Tab Management | Sleep tabs via native `chrome.tabs.discard` while protecting active, pinned, and audible tabs in bulk sleep. |
 | [DEC-007](#dec-007-two-layer-shared-memory-and-decision-skill) | Accepted | Docs & Agent Memory | Pair a concise auto-loaded `AGENTS.md` with an indexed `docs/decisions.md` maintained via `record-decision`. |
-| [DEC-008](#dec-008-raycast-glass-design-system-and-designmd-spec) | Accepted | Design System | Formalize "Raycast Glass" via strict root `DESIGN.md`, single layered `shared/palette.css`, `CommandPaletteUI.primitives`, and `docs/design-system.html`. |
+| [DEC-008](#dec-008-dart-glass-design-system-and-designmd-spec) | Accepted | Design System | Formalize "Dart Glass" via `@google/design.md`-linted root `DESIGN.md`, single layered `shared/palette.css`, `CommandPaletteUI.primitives`, and `docs/design-system.html`. |
 | [DEC-009](#dec-009-cws-brand-gh-pages-isolation-and-release-packaging) | Accepted | Publishing & Brand | Ship as `Dart - Command Palette` (Hummingbird mascot), isolate public `privacy.html`/landing on orphan `gh-pages`, and package runtime-only ZIPs via `scripts/package-extension.sh`. |
+| [DEC-010](#dec-010-repo-local-ui-consistency-and-craft-skills) | Accepted | Design System & Skills | Enforce `DESIGN.md` via custom `.agents/skills/dart-design-system` paired with 6 curated repo-local Emil Kowalski UI/motion skills. |
 
 ---
 
@@ -62,10 +63,10 @@
 - **Decision:** Maintain a concise auto-loaded `AGENTS.md` (< 100 lines, active invariants only), an indexed `docs/decisions.md` (fast-scan summary table at lines 1–35 + compact 4-field entries), visual flows in `docs/architecture.md` + `docs/index.html`, and `.agents/skills/record-decision/SKILL.md` for updating decisions.
 - **Why & Trade-offs:** Minimizes baseline context tokens while keeping every architectural "why" one targeted file-range read away for both humans and agents.
 
-### DEC-008: Raycast Glass Design System and DESIGN.md Spec
-- **Status:** Accepted · 2026-12-17
+### DEC-008: Dart Glass Design System and DESIGN.md Spec
+- **Status:** Accepted · 2026-12-17 (Refreshed · 2026-12-22)
 - **Context:** Visual tokens (typography, spacing, radii, blur, focus rings) were previously scattered as literals across `shared/palette.css`, and upcoming views (sub-views, Preferences) needed reusable primitives without adding build steps or extra Shadow DOM stylesheet loads.
-- **Decision:** Adopt a strict Stitch/`@google/design.md`-compliant root `DESIGN.md`, refactor `shared/palette.css` into a single layered token/primitive stylesheet supporting `prefers-color-scheme`, `[data-theme="dark"|"light"]`, `prefers-reduced-transparency`, and `:focus-visible`, expose `CommandPaletteUI.primitives` + `createMockTransport` in `shared/palette-core.js`, and publish an interactive showcase at `docs/design-system.html`.
+- **Decision:** Adopt a strict Stitch/`@google/design.md`-linted root `DESIGN.md` (rebranded to **Dart Glass** with Brand & Iconography rules in 2026-12-22), refactor `shared/palette.css` into a single layered token/primitive stylesheet supporting `prefers-color-scheme`, `[data-theme="dark"|"light"]`, `prefers-reduced-transparency`, and `:focus-visible`, expose `CommandPaletteUI.primitives` + `createMockTransport` in `shared/palette-core.js`, and publish an interactive showcase at `docs/design-system.html`.
 - **Why & Trade-offs:** Zero `@import` FOUC inside Shadow DOM, zero extra `executeScript` files, and live parity between extension UI and showcase; trades multi-file CSS splitting for single-file section discipline.
 
 ### DEC-009: CWS Brand, `gh-pages` Isolation, and Release Packaging
@@ -73,3 +74,9 @@
 - **Context:** Publishing to the Chrome Web Store requires a distinctive trademark-safe name (removing `"Raycast-inspired"`), a publicly accessible privacy policy URL, store graphics, and a clean runtime-only ZIP without exposing internal developer architecture docs (`docs/`) on the public website.
 - **Decision:** Brand the extension `Dart - Command Palette` (hyphenated `-`, geometric Hummingbird mascot), track all CWS dashboard metadata in root `CHROMEWEBSTORE.md`, generate store screenshots/promo tiles deterministically via `store-assets/studio.html`, package clean runtime-only ZIPs with `scripts/package-extension.sh`, and serve public pages (`index.html`, `privacy.html`, `dart-icon.svg`) exclusively from an orphan `gh-pages` branch so `docs/` stays strictly internal.
 - **Why & Trade-offs:** Keeps `DEC-001` zero-build intact, prevents accidental exposure of internal `docs/` on GitHub Pages, and makes future CWS releases repeatable; requires updating `gh-pages` separately when changing the public privacy policy.
+
+### DEC-010: Repo-Local UI Consistency and Craft Skills
+- **Status:** Accepted · 2026-12-22
+- **Context:** A passive `DESIGN.md` alone does not prevent subtle UI drift, janky animations, uninterruptible transitions, or overflow bugs when AI agents add new features or views.
+- **Decision:** Add a custom `.agents/skills/dart-design-system/SKILL.md` enforcing `DESIGN.md`, `--cp-*` tokens, `CommandPaletteUI.primitives`, Shadow DOM/popup parity, and on-demand `pnpm dlx @google/design.md lint DESIGN.md`, paired with 6 curated repo-local skills from `emilkowalski/skills` (`emil-design-eng`, `animate`, `review-animations`, `animation-performance`, `interrupt-ui`, `break-ui`).
+- **Why & Trade-offs:** Keeps the repo self-contained in git with high-signal UI/motion guardrails and zero npm runtime dependencies (`DEC-001`); excludes mobile/React-specific third-party skills to minimize context bloat.

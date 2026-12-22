@@ -1,17 +1,17 @@
-# AGENTS.md — Command Palette Chrome Extension
+# AGENTS.md — Dart - Command Palette
 
 Auto-loaded project context and active invariants. Keep this file concise (< 100 lines); deep rationale lives in `docs/decisions.md` and visual flows live in `docs/architecture.md`.
 
 ## Project Overview
 
-Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** using **pure Vanilla JS + CSS** (zero build step, zero runtime dependencies; folder loads directly via `chrome://extensions` → *Load unpacked*).
+Keyboard-first Command Palette for Google Chrome (**Dart - Command Palette**) built on **Manifest V3** using **pure Vanilla JS + CSS** (zero build step, zero runtime dependencies; folder loads directly via `chrome://extensions` → *Load unpacked*).
 
 ## Codebase Map
 
 - `manifest.json` — MV3 manifest, `_execute_action` shortcut (`Ctrl+Shift+K` / `Cmd+Shift+K`), minimal permissions.
 - `background/service-worker.js` — Action trigger listener, on-demand script injection, restricted-URL popup fallback, and `chrome.tabs` / `chrome.windows` action handlers.
 - `content/overlay.js` — On-demand Shadow DOM host (`#command-palette-ext-host`), stylesheet loader, open/close transitions, and page focus restoration.
-- `DESIGN.md` — Strict Stitch/`@google/design.md` visual specification (YAML tokens + 8 canonical sections) for the "Raycast Glass" design system.
+- `DESIGN.md` — Strict Stitch/`@google/design.md`-linted visual specification (YAML tokens + Brand & Iconography + canonical sections) for the **Dart Glass** design system.
 - `shared/palette-core.js` — Single `CommandPaletteUI` class, `CommandPaletteUI.primitives` DOM helpers, and `createMockTransport` shared by overlay, popup, and showcase.
 - `shared/palette.css` — Single layered design-system stylesheet (`--cp-*` tokens, auto OS + `[data-theme]` Dark/Light themes, accessibility fallbacks, atomic & composite UI).
 - `popup/popup.html` & `popup/popup.js` — Fallback UI shell for restricted pages (`chrome://`, Web Store, New Tab) and standalone popup window fallback.
@@ -28,7 +28,7 @@ Raycast-inspired Command Palette for Google Chrome built on **Manifest V3** usin
 4. **Shadow DOM Isolation & Max Stacking (`DEC-004`)**: The in-page overlay must mount inside `#command-palette-ext-host` with `all: initial`, `z-index: 2147483647` ($2^{31}-1$), and an isolated Shadow DOM loading `shared/palette.css` so host and palette styles never collide. Also stop `keydown` propagation inside the palette so host shortcuts do not hijack input.
 5. **Single Shared UI Core (`DEC-005`)**: All search, rendering, shortcut, and Action Panel features belong in `shared/palette-core.js` (`CommandPaletteUI`) so overlay mode and popup mode stay 100% feature-identical.
 6. **Safe Tab Sleeping (`DEC-006`)**: Use native `chrome.tabs.discard`. Never discard the active tab; bulk sleep (`SLEEP_OTHER_TABS`) must skip active, pinned, audible, and already-discarded tabs.
-7. **Design System Source of Truth (`DEC-008`)**: Follow `DESIGN.md` and use `--cp-*` CSS custom properties in `shared/palette.css` + `CommandPaletteUI.primitives` in `shared/palette-core.js` for all UI additions. Keep all styles in single-file `shared/palette.css` (no `@import`) and support both Dark/Light themes, `:focus-visible`, `prefers-reduced-motion`, and `prefers-reduced-transparency`.
+7. **Design System Source of Truth & UI Craft Skills (`DEC-008`, `DEC-010`)**: Follow `DESIGN.md` (**Dart Glass**) and activate `.agents/skills/dart-design-system/SKILL.md` (paired with the curated repo-local Emil Kowalski UI/motion skills) for all UI additions. Use `--cp-*` CSS custom properties in single-file `shared/palette.css` (no `@import`) + `CommandPaletteUI.primitives` in `shared/palette-core.js`, support Dark/Light themes, `:focus-visible`, `prefers-reduced-motion`, and `prefers-reduced-transparency`, and lint `DESIGN.md` on-demand via `pnpm dlx @google/design.md lint DESIGN.md`.
 8. **Internal Docs vs. Public `gh-pages` & CWS Brand (`DEC-009`)**: Keep `docs/` strictly for internal developer documentation — never point GitHub Pages at `main /docs` or add public store pages to `docs/`. Host public-facing pages (`index.html`, `privacy.html`, `dart-icon.svg`) exclusively on the orphan `gh-pages` branch. Keep store copy trademark-safe (no `"Raycast"` mentions) and use the hyphenated brand name `Dart - Command Palette`.
 
 ## Shared Memory & Decision Workflow

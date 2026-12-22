@@ -1,8 +1,9 @@
 ---
-version: "1.0.0"
-name: "Raycast Glass — Command Palette Design System"
-description: "Tactile, keyboard-first glassmorphic design system for the Command Palette Chrome Extension, supporting automatic OS Dark/Light sync and isolated Shadow DOM rendering."
+version: "1.1.0"
+name: "Dart Glass — Dart Command Palette Design System"
+description: "Tactile, keyboard-first glassmorphic design system for Dart - Command Palette, supporting automatic OS Dark/Light sync and isolated Shadow DOM rendering."
 colors:
+  primary: "#FF6363"
   dark:
     backdrop: "rgba(8, 10, 14, 0.46)"
     surface: "rgba(24, 25, 30, 0.88)"
@@ -42,33 +43,36 @@ colors:
     amber: "#D97706"
     danger: "#DC2626"
 typography:
-  font-sans: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-  font-mono: "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace"
   search-input:
-    fontFamily: "{typography.font-sans}"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "16px"
     fontWeight: 450
     lineHeight: "22px"
   row-title:
-    fontFamily: "{typography.font-sans}"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "13.5px"
     fontWeight: 500
     lineHeight: "1.25"
   row-subtitle:
-    fontFamily: "{typography.font-sans}"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "12px"
     fontWeight: 450
     lineHeight: "1.4"
   section-label:
-    fontFamily: "{typography.font-sans}"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "11px"
     fontWeight: 600
     letterSpacing: "0.04em"
   status-pill:
-    fontFamily: "{typography.font-sans}"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
     fontSize: "10.5px"
     fontWeight: 600
     lineHeight: "14px"
+  code:
+    fontFamily: "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    fontSize: "11px"
+    fontWeight: 500
+    lineHeight: "1.3"
 rounded:
   2xs: "3px"
   xs: "5px"
@@ -91,50 +95,72 @@ spacing:
   10: "40px"
 components:
   window:
-    maxWidth: "660px"
-    maxHeight: "min(500px, 72vh)"
-    borderRadius: "{rounded.xl}"
-    surface: "{colors.dark.surface}"
-    border: "{colors.dark.border}"
+    width: "660px"
+    height: "500px"
+    rounded: "{rounded.xl}"
+    backgroundColor: "{colors.dark.surface-solid}"
+    textColor: "{colors.dark.text}"
+    typography: "{typography.search-input}"
   row:
-    paddingY: "{spacing.2}"
-    paddingX: "{spacing.2-5}"
-    gap: "{spacing.2-5}"
-    borderRadius: "{rounded.md}"
+    padding: "{spacing.2}"
+    rounded: "{rounded.md}"
+    backgroundColor: "{colors.dark.surface-solid}"
+    textColor: "{colors.dark.text}"
+    typography: "{typography.row-title}"
   pill:
-    paddingY: "{spacing.0-5}"
-    paddingX: "{spacing.1-5}"
-    borderRadius: "{rounded.xs}"
+    padding: "{spacing.0-5}"
+    rounded: "{rounded.xs}"
+    backgroundColor: "{colors.dark.surface-solid}"
+    textColor: "{colors.dark.accent-text}"
+    typography: "{typography.status-pill}"
   kbd:
-    minWidth: "20px"
+    width: "20px"
     height: "20px"
-    borderRadius: "{rounded.xs}"
+    rounded: "{rounded.xs}"
+    backgroundColor: "{colors.dark.surface-elevated}"
+    textColor: "{colors.dark.text-secondary}"
+    typography: "{typography.code}"
   action-panel:
     width: "272px"
     padding: "{spacing.1-5}"
-    borderRadius: "{rounded.lg}"
-    surface: "{colors.dark.surface-elevated}"
+    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.dark.surface-elevated}"
+    textColor: "{colors.dark.text}"
+    typography: "{typography.row-title}"
   button:
     height: "28px"
-    paddingX: "{spacing.2-5}"
-    borderRadius: "{rounded.sm}"
+    padding: "{spacing.2-5}"
+    rounded: "{rounded.sm}"
+    backgroundColor: "{colors.dark.surface-elevated}"
+    textColor: "{colors.dark.text}"
+    typography: "{typography.row-subtitle}"
   toggle:
     width: "34px"
     height: "20px"
-    borderRadius: "{rounded.full}"
+    rounded: "{rounded.full}"
+    backgroundColor: "{colors.primary}"
 ---
 
-# Command Palette Design System
+# Dart Glass — Command Palette Design System
 
 > **Source of Truth:** Implemented in `shared/palette.css` (tokens & components) and `shared/palette-core.js` (`CommandPaletteUI.primitives`). Preview every token and component live in `docs/design-system.html`.
 
 ## Overview
 
-**Raycast Glass** is a calm, high-speed, native-feeling Chrome launcher interface inspired by Raycast on macOS. It prioritizes keyboard velocity, effortless legibility over arbitrary third-party websites, and tactile translucency without visual clutter.
+**Dart Glass** is a calm, high-speed, native-feeling Chrome launcher interface for **Dart - Command Palette**. It prioritizes keyboard velocity, effortless legibility over arbitrary third-party websites, and tactile translucency without visual clutter.
 
 - **Aesthetic Direction:** Precision Charcoal Glass (dark default) and Frosted Alabaster Glass (light mode), anchored by a single expressive **Coral / Rose** accent for the input caret, fuzzy match underline, brand dot, and primary actions.
 - **Zero-Build Native Craft (`DEC-001`):** Pure CSS Custom Properties (`--cp-*`) and Vanilla JS DOM primitives with zero runtime dependencies and zero stylesheet `@import` waterfalls inside the Shadow DOM (`DEC-004`).
 - **Dual-Mode Parity (`DEC-005`):** Every token and component renders identically in both the in-page Shadow DOM overlay (`content/overlay.js`) and the restricted-page popup (`popup/popup.html`).
+
+## Brand & Iconography
+
+- **Brand Identity (`DEC-009`):** Always refer to the extension as **Dart - Command Palette** (or **Dart** in compact UI chrome). Never reference third-party launcher trademarks in UI copy or store surfaces.
+- **Hummingbird Mascot:** Geometric hummingbird darting up-right inside an obsidian squircle (`#252833` → `#14161D` with subtle white top-rim stroke), coral-rose swept wings (`#FF8566` → `#FF4757` primary, `#E63E4D` → `#B8293D` secondary), and a silver-white body (`#FFFFFF` → `#D8E1EC`).
+  - Master vectors live in `store-assets/dart-icon.svg` (full-detail `128×128` with `16px` safe margin) and `store-assets/dart-icon-16.svg` (optically simplified `16×16` toolbar mark); runtime PNGs live in `icons/`.
+- **In-Palette UI Icons:** Render inside `24×24px` `.cp-item-icon` boxes (`--cp-radius-sm`):
+  - **Tab Favicons:** `16×16px` crisp bitmap with `3px` (`--cp-radius-2xs`) corner clip.
+  - **Command & Action SVGs:** `15×15px` inline `<svg>`, `fill="none"`, `stroke="currentColor"`, `stroke-width="2"`, `stroke-linecap="round"`, `stroke-linejoin="round"`. Use `.cp-icon-command` (Coral soft) for commands and `.cp-icon-nav` (Blue soft) for navigation items.
 
 ## Colors
 
