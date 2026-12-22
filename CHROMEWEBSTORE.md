@@ -11,35 +11,35 @@ Dart - Command Palette
 Keyboard-first command palette to fuzzy-search, switch, pin, mute, close, and sleep browser tabs instantly.
 
 **Detailed Description** [REQUIRED]
-Jump to any open tab, run quick browser actions, and free up memory without ever lifting your hands from the keyboard.
+Dart is a fast command palette for Chrome that lets you search, switch, organize, and sleep tabs without leaving your keyboard.
 
-Dart opens a fast, distraction-free command palette over any webpage so you can find and control your tabs in a few keystrokes.
+Open it on any page, type a few letters of a tab title or domain, and jump straight there.
 
-FEATURES
-• Instant Fuzzy Search — Type any part of a tab title or domain to find and jump to tabs across all open Chrome windows.
-• Contextual Action Panel — Press Ctrl+K (Windows/Linux) or Cmd+K (macOS) on any highlighted tab to switch, sleep, pin, mute, or close it.
-• Smart Tab Sleeping — Put inactive tabs to sleep individually (Alt+S) or sleep all other tabs in one command to save memory, automatically protecting your active, pinned, and playing-audio tabs.
-• Quick URL & Search Navigation — Type any domain (like github.com or localhost:3000) to open it right away, or search Google directly from the palette.
-• Auto Light & Dark Themes — Matches your system appearance automatically and respects reduced-motion preferences.
-• Works Everywhere — Opens seamlessly over regular websites and automatically adapts on Chrome system pages like New Tab and Settings.
+What it does:
+- Fuzzy tab search - Find open tabs across all your Chrome windows by title or domain.
+- Action Panel (Ctrl+K / Cmd+K) - Switch to, sleep, pin, mute, duplicate, copy the URL of, or close the selected tab.
+- Tab sleeping - Put an idle tab to sleep (Alt+S) or sleep all other tabs at once to free up memory. Active, pinned, and audio-playing tabs are skipped automatically.
+- Quick URL and search - Type any domain (like github.com or localhost:3000) to open it, or press Enter on any query to search Google.
+- Light and dark mode - Follows your system theme and respects reduced-motion settings.
+- Works on Chrome pages too - Adapts automatically on New Tab, Settings, and other restricted pages.
 
-HOW TO USE
-1. Press Ctrl+Shift+K (Windows/Linux) or Cmd+Shift+K (macOS), or click the Dart icon in your Chrome toolbar.
-2. Start typing to filter open tabs or built-in commands, then press Enter to switch or run.
-3. Press Ctrl+K / Cmd+K to open the Action Panel, or use direct shortcuts: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+W (close).
-4. Customize the global shortcut anytime at chrome://extensions/shortcuts.
+How to use:
+1. Press Ctrl+Shift+K (Windows/Linux) or Cmd+Shift+K (macOS), or click the Dart icon in the toolbar.
+2. Type to filter open tabs or commands, then hit Enter.
+3. Press Ctrl+K / Cmd+K for more actions, or use direct shortcuts: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+W (close).
+4. You can change the main shortcut anytime at chrome://extensions/shortcuts.
 
-PRIVACY
-Dart does not collect, store, or transmit any personal data or browsing history. Open tab titles and URLs are read locally in memory only while the palette is open and never leave your device.
+Privacy:
+Dart collects zero data. No tracking, no analytics, no accounts, and nothing is sent to any server. Your open tab titles and URLs are only read locally while the palette is open.
 
-PERMISSIONS
-• Read your browsing activity (tabs) — Used only to list your open tabs inside the command palette and perform tab actions you trigger (switch, pin, mute, close, sleep).
-• Active tab access — Used only when you press the shortcut or click the toolbar icon so Dart can display the command palette on the current page.
+Permissions:
+- Read your browsing activity (tabs) - Needed to list your open tabs and run the actions you pick (switch, pin, mute, close, sleep).
+- Active tab access - Only used when you press the shortcut or click the toolbar icon so Dart can open on the page you're viewing.
 
-SUPPORT
-Found a bug or have a feature request? Open an issue at https://github.com/juansemprun/command-palette-chrome-extension/issues or email juansemprun.dev@gmail.com.
+Support:
+Bugs or ideas? Open an issue at https://github.com/juansemprun/command-palette-chrome-extension/issues or email juansemprun.dev@gmail.com.
 
-Version 1.0.0 — Initial Chrome Web Store release with fuzzy tab search, contextual Action Panel, native tab sleeping, quick URL navigation, and automatic Dark/Light themes.
+Version 1.0.0 - First release on the Chrome Web Store.
 
 **Category** [REQUIRED]
 Productivity
