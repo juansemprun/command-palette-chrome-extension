@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Dart - Command Palette
 
-> Last Updated: 2026-12-22
+> Last Updated: 2026-12-23
 
 ## Store Listing
 
@@ -17,6 +17,7 @@ Open it on any page, type a few letters of a tab title or domain, and jump strai
 
 What it does:
 - Fuzzy tab search - Find open tabs across all your Chrome windows by title or domain.
+- Pinned tabs dock - Quick floating dock beneath the palette for instant access to up to 8 pinned tabs with keyboard navigation and native shortcut hints.
 - Action Panel (Ctrl+K / Cmd+K) - Switch to, sleep, pin, mute, duplicate, copy the URL of, or close the selected tab.
 - Tab sleeping - Put an idle tab to sleep (Alt+S) or sleep all other tabs at once to free up memory. Active, pinned, and audio-playing tabs are skipped automatically.
 - Quick URL and search - Type any domain (like github.com or localhost:3000) to open it, or press Enter on any query to search Google.
@@ -39,7 +40,7 @@ Permissions:
 Support:
 Bugs or ideas? Open an issue at https://github.com/juansemprun/command-palette-chrome-extension/issues or email juansemprun.dev@gmail.com.
 
-Version 1.0.0 - First release on the Chrome Web Store.
+Version 1.1.0 - Added the floating pinned tabs dock with crisp motion and native shortcut hints.
 
 **Category** [REQUIRED]
 Productivity
@@ -119,7 +120,8 @@ https://juansemprun.github.io/command-palette-chrome-extension/
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.0.0 | 2026-12-22 | Initial Chrome Web Store release ("Dart - Command Palette") with Hummingbird icon, fuzzy tab search, Action Panel, native tab sleep, quick URL/search navigation, and auto Dark/Light themes. | Draft |
+| 1.1.0 | 2026-12-23 | Added floating pinned tabs dock (up to 8 pinned tabs) with keyboard navigation, crisp motion, native shortcut hints, and updated fallback window height (`556px`). | Draft |
+| 1.0.0 | 2026-12-22 | Initial Chrome Web Store release ("Dart - Command Palette") with Hummingbird icon, fuzzy tab search, Action Panel, native tab sleep, quick URL/search navigation, and auto Dark/Light themes. | Released |
 
 ## Review Notes
 
