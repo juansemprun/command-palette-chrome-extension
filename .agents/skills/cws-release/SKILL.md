@@ -30,8 +30,14 @@ Follow this procedure whenever bumping versions, refreshing screenshots/promo ti
 - Never put public landing/privacy pages in `docs/`.
 - If `privacy.html` or the public landing page needs edits, update them on the orphan `gh-pages` branch (`.nojekyll`, `dart-icon.svg`, `index.html`, `privacy.html`) and push `origin gh-pages`.
 
-## 5. Build & Verify Release ZIP
+## 5. Build, Verify & Publish Release
 1. Run `./scripts/package-extension.sh` — validates MV3, char limits, trademark checks, and PNG dimensions, then writes `dist/dart-command-palette-v<version>.zip` (runtime files only).
-2. Provide the Windows WSL path for uploading in the Chrome Web Store Developer Dashboard:
+2. Commit the release changes on `main`, create an annotated tag matching `manifest.json`, and push both:
+   ```bash
+   git tag -a "v<version>" -m "Release v<version>"
+   git push origin main --follow-tags
+   ```
+   Pushing a `v*` tag automatically runs `.github/workflows/release.yml`, which re-validates `manifest.json`, builds the runtime ZIP + `SHA256SUMS.txt`, extracts highlights from `CHROMEWEBSTORE.md`, and publishes the GitHub Release.
+3. Provide the Windows WSL path for uploading in the Chrome Web Store Developer Dashboard:
    `\\wsl.localhost\Ubuntu\home\juan\dev\projects\command-palette-chrome-extension\dist\dart-command-palette-v<version>.zip`
-3. Note: Chrome Web Store only accepts a YouTube URL for promo videos (not direct `.mp4` uploads).
+4. Note: Chrome Web Store only accepts a YouTube URL for promo videos (not direct `.mp4` uploads).

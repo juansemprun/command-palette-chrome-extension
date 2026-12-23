@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to release (e.g. v1.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validate, Package & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Resolve and validate version tag
+        id: version
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          MANIFEST_VERSION="$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')"
+
+          echo "Tag: $TAG (parsed version: $VERSION)"
+          echo "manifest.json version: $MANIFEST_VERSION"
+
+          if [ "$VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "::error::Tag version ($VERSION) does not match manifest.json version ($MANIFEST_VERSION)."
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Run pre-flight checks and package extension
+        run: ./scripts/package-extension.sh
+
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: sha256sum "dart-command-palette-v${{ steps.version.outputs.version }}.zip" > SHA256SUMS.txt
+
+      - name: Generate release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          AUTO_NOTES="$(gh api "repos/${REPO}/releases/generate-notes" -f "tag_name=${TAG}" --jq '.body' 2>/dev/null || true)"
+          export AUTO_NOTES
+
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          tag = os.environ["TAG"]
+          version = os.environ["VERSION"]
+          auto_notes = os.environ.get("AUTO_NOTES", "").strip()
+          cws_url = "https://chromewebstore.google.com/detail/dart-command-palette/mpibmmkcpchmcilddoafibmnfeojmcbg"
+          zip_name = f"dart-command-palette-v{version}.zip"
+
+          # Extract matching row from CHROMEWEBSTORE.md Version History table if available
+          summary = ""
+          cws_path = pathlib.Path("CHROMEWEBSTORE.md")
+          if cws_path.is_file():
+              text = cws_path.read_text(encoding="utf-8")
+              pattern = re.compile(rf"^\|\s*{re.escape(version)}\s*\|\s*[^|]+\|\s*([^|]+)\|", re.MULTILINE)
+              match = pattern.search(text)
+              if match:
+                  summary = match.group(1).strip()
+
+          lines = []
+          if summary:
+              lines.append("## Highlights")
+              lines.append("")
+              lines.append(summary)
+              lines.append("")
+
+          lines.extend([
+              "## Install",
+              "",
+              f"- **Chrome Web Store (Recommended):** [Install Dart - Command Palette]({cws_url})",
+              f"- **Manual (Load Unpacked):** Download `{zip_name}` below, unzip it, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.",
+              "",
+          ])
+
+          if auto_notes:
+              lines.append(auto_notes)
+              lines.append("")
+
+          lines.extend([
+              "---",
+              f"Verify download integrity with `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt`).",
+          ])
+
+          pathlib.Path("dist/RELEASE_NOTES.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ZIP_FILE="dist/dart-command-palette-v${VERSION}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --title "Dart - Command Palette ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md
+            gh release upload "$TAG" "$ZIP_FILE" dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" "$ZIP_FILE" dist/SHA256SUMS.txt \
+              --title "Dart - Command Palette ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md
+          fi

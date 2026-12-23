@@ -39,7 +39,7 @@ WHY THESE PERMISSIONS?
 
 SUPPORT
 Found a bug or have an idea?
-• GitHub: https://github.com/juansemprun/command-palette-chrome-extension/issues
+• GitHub: https://github.com/juansemprun/dart-command-palette/issues
 • Email: juansemprun.dev@gmail.com
 
 WHAT'S NEW IN v1.1.0
@@ -98,7 +98,7 @@ English
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-https://juansemprun.github.io/command-palette-chrome-extension/privacy.html
+https://juansemprun.github.io/dart-command-palette/privacy.html
 
 ## Distribution
 
@@ -114,10 +114,10 @@ Juan Semprun
 juansemprun.dev@gmail.com
 
 **Support URL / Email** [RECOMMENDED]
-https://github.com/juansemprun/command-palette-chrome-extension/issues
+https://github.com/juansemprun/dart-command-palette/issues
 
 **Homepage URL** [RECOMMENDED]
-https://juansemprun.github.io/command-palette-chrome-extension/
+https://juansemprun.github.io/dart-command-palette/
 
 ## Version History
 
