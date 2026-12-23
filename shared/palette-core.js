@@ -336,6 +336,8 @@
     }
   ];
 
+  const MAX_DOCK_TABS = 8;
+
   class CommandPaletteUI {
     constructor({ container, onClose, mode = 'overlay', transport = null }) {
       this.container = container;
@@ -344,6 +346,11 @@
       this.transport = transport || ((msg) => chrome.runtime.sendMessage(msg));
 
       this.tabs = [];
+      this.dockTabs = [];
+      this.dockFocused = false;
+      this.dockSelectedIndex = 0;
+      this._dockHotTimer = null;
+      this._dockCooldownTimer = null;
       this.activeTabId = null;
       this.query = '';
       this.items = [];
@@ -442,10 +449,23 @@
       footer.append(footerLeft, footerRight);
 
       win.append(header, list, actionPanel, footer);
-      this.container.appendChild(win);
+
+      // Floating macOS/iPadOS-style Pinned Tab Dock
+      const dock = document.createElement('div');
+      dock.className = 'cp-dock';
+      dock.setAttribute('role', 'toolbar');
+      dock.setAttribute('aria-label', 'Pinned tabs dock');
+
+      const stage = document.createElement('div');
+      stage.className = 'cp-stage';
+      stage.append(win, dock);
+
+      this.container.appendChild(stage);
 
       this.dom = {
+        stage,
         win,
+        dock,
         input,
         clearBtn,
         list,
@@ -460,16 +480,18 @@
     }
 
     _bindEvents() {
-      const { win, input, clearBtn, primaryBtn, actionsBtn } = this.dom;
+      const { stage, win, input, clearBtn, primaryBtn, actionsBtn } = this.dom;
 
       input.addEventListener('input', () => {
         this.query = input.value;
         clearBtn.classList.toggle('cp-visible', this.query.length > 0);
         this.closeActionPanel();
+        this._setDockFocus(false);
         this.selectedIndex = 0;
         this._computeItems();
         this._renderList();
         this._updateFooter();
+        this._updateDockDimState();
       });
 
       clearBtn.addEventListener('click', () => {
@@ -477,10 +499,12 @@
         input.value = '';
         clearBtn.classList.remove('cp-visible');
         this.closeActionPanel();
+        this._setDockFocus(false);
         this.selectedIndex = 0;
         this._computeItems();
         this._renderList();
         this._updateFooter();
+        this._updateDockDimState();
         input.focus();
       });
 
@@ -501,15 +525,37 @@
       });
 
       this._onKeyDown = (e) => this._handleKeyDown(e);
-      win.addEventListener('keydown', this._onKeyDown, true);
+      stage.addEventListener('keydown', this._onKeyDown, true);
+
+      // Dock tooltip warmth: animate first hover, swap subsequent sibling tooltips instantly
+      const { dock } = this.dom;
+      dock.addEventListener('pointerenter', () => {
+        if (this._dockCooldownTimer) {
+          clearTimeout(this._dockCooldownTimer);
+          this._dockCooldownTimer = null;
+        }
+      });
+      dock.addEventListener('pointerleave', () => {
+        if (this._dockHotTimer) {
+          clearTimeout(this._dockHotTimer);
+          this._dockHotTimer = null;
+        }
+        this._dockCooldownTimer = setTimeout(() => {
+          dock.classList.remove('cp-dock-hot');
+          this._dockCooldownTimer = null;
+        }, 180);
+      });
     }
 
     async open(initialTabs = null) {
       this.query = '';
       this.dom.input.value = '';
       this.dom.clearBtn.classList.remove('cp-visible');
+      this._resetDockHotState();
       this.selectedIndex = 0;
+      this._setDockFocus(false);
       this.closeActionPanel();
+      this._updateDockDimState();
       if (initialTabs?.ok) {
         this._applyTabsResponse(initialTabs);
       } else {
@@ -532,6 +578,7 @@
         this.selectedIndex = Math.max(0, this.items.length - 1);
       }
       this._renderList();
+      this._renderDock();
       this._updateFooter();
     }
 
@@ -551,18 +598,255 @@
         this.selectedIndex = Math.max(0, this.items.length - 1);
       }
       this._renderList();
+      this._renderDock();
       this._updateFooter();
+    }
+
+    _resetDockHotState() {
+      if (this._dockHotTimer) {
+        clearTimeout(this._dockHotTimer);
+        this._dockHotTimer = null;
+      }
+      if (this._dockCooldownTimer) {
+        clearTimeout(this._dockCooldownTimer);
+        this._dockCooldownTimer = null;
+      }
+      this.dom?.dock?.classList.remove('cp-dock-hot');
+    }
+
+    _updateDockDimState() {
+      if (!this.dom?.dock) return;
+      this.dom.dock.classList.toggle('cp-dock-dimmed', this.query.trim().length > 0 && !this.dockFocused);
+    }
+
+    _setDockFocus(focused, nextIndex = null) {
+      if (focused && this.dockTabs.length === 0) {
+        focused = false;
+      }
+      this.dockFocused = Boolean(focused);
+      if (this.dockFocused) {
+        const count = this.dockTabs.length;
+        const target = nextIndex == null ? this.dockSelectedIndex : nextIndex;
+        this.dockSelectedIndex = ((target % count) + count) % count;
+      }
+      if (this.dom?.stage) {
+        this.dom.stage.classList.toggle('cp-dock-focused', this.dockFocused);
+      }
+      this._renderDockSelection();
+      this._updateDockDimState();
+      this._updateFooter();
+    }
+
+    _renderDockSelection() {
+      if (!this.dom?.dock) return;
+      const items = this.dom.dock.querySelectorAll('.cp-dock-item');
+      items.forEach((el, idx) => {
+        const isSelected = this.dockFocused && idx === this.dockSelectedIndex;
+        el.classList.toggle('cp-dock-selected', isSelected);
+        el.setAttribute('aria-current', isSelected ? 'true' : 'false');
+      });
+    }
+
+    _computeDockTabs() {
+      const pinned = this.tabs
+        .filter((t) => t.pinned)
+        .sort((a, b) => {
+          if (a.currentWindow !== b.currentWindow) return a.currentWindow ? -1 : 1;
+          return (a.index ?? 0) - (b.index ?? 0);
+        });
+
+      let dockPinned = pinned.slice(0, MAX_DOCK_TABS);
+      if (pinned.length > MAX_DOCK_TABS) {
+        const activePinned = pinned.find((t) => t.active);
+        if (activePinned && !dockPinned.some((t) => t.id === activePinned.id)) {
+          dockPinned = [...dockPinned.slice(0, MAX_DOCK_TABS - 1), activePinned];
+        }
+      }
+
+      return dockPinned;
+    }
+
+    _createDockItem(tab, dockIndex) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cp-dock-item';
+      btn.dataset.dockIndex = String(dockIndex);
+      btn.dataset.tabId = String(tab.id);
+
+      const nativeTabNumber = tab.currentWindow
+        ? (typeof tab.index === 'number' ? tab.index + 1 : dockIndex + 1)
+        : null;
+      const showNativeShortcut = nativeTabNumber != null && nativeTabNumber >= 1 && nativeTabNumber <= 8;
+
+      const actionHint = showNativeShortcut
+        ? `${tab.title} (${MOD_KEY}+${nativeTabNumber} · Right-click to unpin)`
+        : `${tab.title} (Right-click to unpin)`;
+      btn.setAttribute('aria-label', actionHint);
+
+      if (tab.active) btn.classList.add('cp-dock-active');
+      if (tab.discarded) btn.classList.add('cp-dock-sleeping');
+      if (tab.audible && !tab.muted) btn.classList.add('cp-dock-audible');
+      if (this.dockFocused && dockIndex === this.dockSelectedIndex) {
+        btn.classList.add('cp-dock-selected');
+        btn.setAttribute('aria-current', 'true');
+      }
+
+      // Floating tooltip above icon (shows native browser Ctrl/Cmd+1..8 shortcut when eligible)
+      const tooltip = document.createElement('span');
+      tooltip.className = 'cp-dock-tooltip';
+      tooltip.setAttribute('aria-hidden', 'true');
+
+      const tooltipTitle = document.createElement('span');
+      tooltipTitle.className = 'cp-dock-tooltip-title';
+      tooltipTitle.textContent = tab.title;
+
+      tooltip.appendChild(tooltipTitle);
+      if (showNativeShortcut) {
+        tooltip.appendChild(createKbdGroup([MOD_KEY, String(nativeTabNumber)]));
+      }
+
+      // Glass icon tile
+      const tile = document.createElement('span');
+      tile.className = 'cp-dock-tile';
+
+      if (tab.favIconUrl && !tab.favIconUrl.startsWith('chrome://')) {
+        const img = document.createElement('img');
+        img.src = tab.favIconUrl;
+        img.alt = '';
+        img.addEventListener('error', () => {
+          img.remove();
+          tile.prepend(createIcon('globe'));
+        });
+        tile.appendChild(img);
+      } else {
+        tile.appendChild(createIcon('globe'));
+      }
+
+      // Status dot underneath (active / audible)
+      const dot = document.createElement('span');
+      dot.className = 'cp-dock-dot';
+      dot.setAttribute('aria-hidden', 'true');
+
+      btn.append(tooltip, tile, dot);
+
+      btn.addEventListener('pointerenter', () => {
+        const dock = this.dom?.dock;
+        if (dock && !dock.classList.contains('cp-dock-hot')) {
+          if (this._dockHotTimer) clearTimeout(this._dockHotTimer);
+          this._dockHotTimer = setTimeout(() => {
+            dock.classList.add('cp-dock-hot');
+            this._dockHotTimer = null;
+          }, 120);
+        }
+        if (this.dockFocused && !this.actionPanelOpen) {
+          this._setDockFocus(true, dockIndex);
+        }
+      });
+
+      // Left click switches tab; Shift+Click unpins
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.shiftKey) {
+          this._executeTabAction('TOGGLE_PIN', tab);
+          return;
+        }
+        this._executeTabAction('SWITCH_TAB', tab);
+      });
+
+      // Prevent middle-click autoscroll
+      btn.addEventListener('mousedown', (e) => {
+        if (e.button === 1) e.preventDefault();
+      });
+
+      // Middle click closes tab
+      btn.addEventListener('auxclick', (e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          e.stopPropagation();
+          this._executeTabAction('CLOSE_TAB', tab);
+        }
+      });
+
+      // Right click unpins tab from the Dock
+      btn.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this._executeTabAction('TOGGLE_PIN', tab);
+      });
+
+      return btn;
+    }
+
+    _renderDock() {
+      const { dock } = this.dom;
+      if (!dock) return;
+
+      const pinned = this._computeDockTabs();
+      this.dockTabs = pinned;
+      dock.textContent = '';
+
+      if (pinned.length === 0) {
+        dock.classList.add('cp-dock-empty-state');
+        if (this.dockFocused) {
+          this.dockFocused = false;
+          this.dom.stage?.classList.remove('cp-dock-focused');
+        }
+        const hint = document.createElement('span');
+        hint.className = 'cp-dock-empty-hint';
+        const before = document.createElement('span');
+        before.textContent = 'Pin a tab with';
+        const after = document.createElement('span');
+        after.textContent = 'to dock it';
+        hint.append(createIcon('pin'), before, createKbdGroup([ALT_KEY, 'P']), after);
+        dock.appendChild(hint);
+        this._updateDockDimState();
+        return;
+      }
+
+      dock.classList.remove('cp-dock-empty-state');
+      if (this.dockSelectedIndex >= pinned.length) {
+        this.dockSelectedIndex = Math.max(0, pinned.length - 1);
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      const pinnedLabel = document.createElement('span');
+      pinnedLabel.className = 'cp-dock-label';
+      pinnedLabel.textContent = 'Pinned';
+      fragment.appendChild(pinnedLabel);
+
+      pinned.forEach((tab, dockIndex) => {
+        fragment.appendChild(this._createDockItem(tab, dockIndex));
+      });
+
+      const tabHintBtn = document.createElement('button');
+      tabHintBtn.type = 'button';
+      tabHintBtn.className = 'cp-dock-tab-hint';
+      tabHintBtn.title = 'Press Tab to focus pinned tabs with arrow keys';
+      tabHintBtn.setAttribute('aria-label', 'Toggle keyboard focus on pinned tabs dock');
+      tabHintBtn.appendChild(createKbd('Tab'));
+      tabHintBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._setDockFocus(!this.dockFocused, 0);
+        this.focusInput();
+      });
+      fragment.appendChild(tabHintBtn);
+
+      dock.appendChild(fragment);
+      this._renderDockSelection();
+      this._updateDockDimState();
     }
 
     _computeItems() {
       const q = this.query.trim();
       const results = [];
 
-      // 1. Open Tabs
+      // 1. Open Tabs (exclude pinned tabs when query is empty — they live in the Dock)
       const scoredTabs = [];
       for (const tab of this.tabs) {
         const domain = formatDomain(tab.url);
         if (!q) {
+          if (tab.pinned) continue;
           scoredTabs.push({
             kind: 'tab',
             id: `tab-${tab.id}`,
@@ -847,10 +1131,12 @@
 
       row.addEventListener('mouseenter', () => {
         if (this.actionPanelOpen) return;
+        if (this.dockFocused) this._setDockFocus(false);
         this._setSelectedIndex(index, false);
       });
 
       row.addEventListener('click', () => {
+        if (this.dockFocused) this._setDockFocus(false);
         this._setSelectedIndex(index, false);
         this._runPrimaryAction();
       });
@@ -891,6 +1177,17 @@
     }
 
     _getSelectedItem() {
+      if (this.dockFocused) {
+        const dockTab = this.dockTabs[this.dockSelectedIndex];
+        if (dockTab) {
+          return {
+            kind: 'tab',
+            id: `tab-${dockTab.id}`,
+            tab: dockTab,
+            domain: formatDomain(dockTab.url)
+          };
+        }
+      }
       return this.items[this.selectedIndex] || null;
     }
 
@@ -1231,9 +1528,10 @@
       const lower = key.toLowerCase();
       const mod = IS_MAC ? e.metaKey : e.ctrlKey;
 
-      // Cmd/Ctrl + K toggles Raycast Action Panel
+      // Cmd/Ctrl + K toggles Action Panel
       if (mod && !e.shiftKey && !e.altKey && lower === 'k') {
         e.preventDefault();
+        if (e.repeat) return;
         this.toggleActionPanel();
         return;
       }
@@ -1274,9 +1572,45 @@
         return;
       }
 
+      // Tab toggles focus between the main list and the Pinned Dock
+      if (key === 'Tab' && !mod && !e.altKey) {
+        if (this.dockTabs.length > 0) {
+          e.preventDefault();
+          if (e.repeat) return;
+          this._setDockFocus(!this.dockFocused, this.dockFocused ? null : 0);
+          this.focusInput();
+          return;
+        }
+      }
+
+      // Navigation while focused in the Pinned Dock
+      if (this.dockFocused) {
+        if (key === 'ArrowRight') {
+          e.preventDefault();
+          this._setDockFocus(true, this.dockSelectedIndex + 1);
+          return;
+        }
+        if (key === 'ArrowLeft') {
+          e.preventDefault();
+          this._setDockFocus(true, this.dockSelectedIndex - 1);
+          return;
+        }
+        if (key === 'ArrowUp') {
+          e.preventDefault();
+          this._setDockFocus(false);
+          return;
+        }
+        if (key === 'Enter') {
+          e.preventDefault();
+          this._runPrimaryAction(e.shiftKey);
+          return;
+        }
+      }
+
       // List navigation
       if (key === 'ArrowDown' || (e.ctrlKey && !e.metaKey && lower === 'n')) {
         e.preventDefault();
+        if (this.dockFocused) this._setDockFocus(false);
         this._setSelectedIndex(this.selectedIndex + 1, true);
         return;
       }
@@ -1293,11 +1627,11 @@
         return;
       }
 
-      // Direct Tab Shortcuts (Alt+W, Alt+S, Alt+P, Alt+M)
+      // Complementary Tab Shortcuts (Alt+W, Alt+S, Alt+P, Alt+M)
       if (e.altKey && !mod) {
+        const code = e.code;
         const item = this._getSelectedItem();
         if (item?.kind === 'tab') {
-          const code = e.code;
           if (code === 'KeyW') {
             e.preventDefault();
             const row = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
@@ -1350,6 +1684,8 @@
           if (!target) return { ok: false, error: 'Tab not found' };
           tabs.forEach((t) => { t.active = t.id === target.id; });
           target.discarded = false;
+          target.visitCount = (target.visitCount || 0) + 1;
+          target.lastAccessed = Date.now();
           return { ok: true, toast: `Switched to "${target.title}"` };
         }
         case 'CLOSE_TAB': {

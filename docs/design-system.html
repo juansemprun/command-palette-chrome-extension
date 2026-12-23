@@ -781,12 +781,12 @@
     const P = window.CommandPaletteUI.primitives;
 
     const DEMO_TABS = [
-      { id: 1, title: 'Command Palette — Design System', url: 'https://github.com/acme/command-palette-chrome-extension', active: true, pinned: true, audible: false, muted: false, discarded: false, currentWindow: true },
-      { id: 2, title: 'Lo-fi Coding Radio — Beats to Ship To', url: 'https://music.youtube.com/watch?v=demo', active: false, pinned: false, audible: true, muted: false, discarded: false, currentWindow: true },
-      { id: 3, title: 'Chrome Extensions Manifest V3 Reference', url: 'https://developer.chrome.com/docs/extensions/mv3', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true },
-      { id: 4, title: 'Figma — Dart Glass Tokens', url: 'https://www.figma.com/file/dart-glass', active: false, pinned: false, audible: false, muted: true, discarded: false, currentWindow: true },
-      { id: 5, title: 'MDN Web Docs — Shadow DOM & backdrop-filter', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true },
-      { id: 6, title: 'Linear — Q4 Extension Roadmap', url: 'https://linear.app/team/roadmap', active: false, pinned: false, audible: false, muted: false, discarded: false, currentWindow: false }
+      { id: 1, index: 0, title: 'Command Palette — Design System', url: 'https://github.com/acme/command-palette-chrome-extension', active: true, pinned: true, audible: false, muted: false, discarded: false, currentWindow: true, visitCount: 9, lastAccessed: 6000 },
+      { id: 2, index: 1, title: 'Lo-fi Coding Radio — Beats to Ship To', url: 'https://music.youtube.com/watch?v=demo', active: false, pinned: true, audible: true, muted: false, discarded: false, currentWindow: true, visitCount: 6, lastAccessed: 5000 },
+      { id: 3, index: 2, title: 'Chrome Extensions Manifest V3 Reference', url: 'https://developer.chrome.com/docs/extensions/mv3', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true, visitCount: 3, lastAccessed: 3000 },
+      { id: 4, index: 3, title: 'Figma — Dart Glass Tokens', url: 'https://www.figma.com/file/dart-glass', active: false, pinned: false, audible: false, muted: true, discarded: false, currentWindow: true, visitCount: 8, lastAccessed: 5500 },
+      { id: 5, index: 4, title: 'MDN Web Docs — Shadow DOM & backdrop-filter', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM', active: false, pinned: false, audible: false, muted: false, discarded: true, currentWindow: true, visitCount: 2, lastAccessed: 2000 },
+      { id: 6, index: 0, title: 'Linear — Q4 Extension Roadmap', url: 'https://linear.app/team/roadmap', active: false, pinned: false, audible: false, muted: false, discarded: false, currentWindow: false, visitCount: 5, lastAccessed: 4500 }
     ];
 
     let currentThemeMode = 'dark';

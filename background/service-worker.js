@@ -46,7 +46,7 @@ async function openFallbackPalette(tab) {
   let left;
   let top;
   const width = 660;
-  const height = 500;
+  const height = 556;
   try {
     const win = await chrome.windows.getLastFocused();
     if (win && typeof win.left === 'number' && typeof win.width === 'number') {
