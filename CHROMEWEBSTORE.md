@@ -11,36 +11,39 @@ Dart - Command Palette
 Keyboard-first command palette to fuzzy-search, switch, pin, mute, close, and sleep browser tabs instantly.
 
 **Detailed Description** [REQUIRED]
-Dart is a fast command palette for Chrome that lets you search, switch, organize, and sleep tabs without leaving your keyboard.
+Dart is a fast, keyboard-first command palette for Chrome. Search, switch, organize, and sleep your tabs in seconds—without touching the mouse.
 
-Open it on any page, type a few letters of a tab title or domain, and jump straight there.
+Press a shortcut on any page, type a few letters, and jump straight to the tab you need.
 
-What it does:
-- Fuzzy tab search - Find open tabs across all your Chrome windows by title or domain.
-- Pinned tabs dock - Quick floating dock beneath the palette for instant access to up to 8 pinned tabs with keyboard navigation and native shortcut hints.
-- Action Panel (Ctrl+K / Cmd+K) - Switch to, sleep, pin, mute, duplicate, copy the URL of, or close the selected tab.
-- Tab sleeping - Put an idle tab to sleep (Alt+S) or sleep all other tabs at once to free up memory. Active, pinned, and audio-playing tabs are skipped automatically.
-- Quick URL and search - Type any domain (like github.com or localhost:3000) to open it, or press Enter on any query to search Google.
-- Light and dark mode - Follows your system theme and respects reduced-motion settings.
-- Works on Chrome pages too - Adapts automatically on New Tab, Settings, and other restricted pages.
+KEY FEATURES
+• Instant fuzzy search — Find any open tab across all Chrome windows by title or domain.
+• Pinned tabs dock — Access up to 8 pinned tabs from a quick floating dock right below the palette, with full keyboard navigation.
+• Action Panel (Ctrl+K / Cmd+K) — Switch, sleep, pin, mute, duplicate, copy URL, or close any tab from one menu.
+• Smart tab sleeping — Free up memory by sleeping one tab (Alt+S) or all other tabs at once. Active, pinned, and audio-playing tabs are automatically protected.
+• Quick URL & search — Type a domain (like github.com or localhost:3000) to open it directly, or press Enter on any text to search Google.
+• Native feel everywhere — Matches your system Light/Dark theme, respects reduced motion, and works on restricted Chrome pages like New Tab and Settings.
 
-How to use:
-1. Press Ctrl+Shift+K (Windows/Linux) or Cmd+Shift+K (macOS), or click the Dart icon in the toolbar.
-2. Type to filter open tabs or commands, then hit Enter.
-3. Press Ctrl+K / Cmd+K for more actions, or use direct shortcuts: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+W (close).
-4. You can change the main shortcut anytime at chrome://extensions/shortcuts.
+SHORTCUTS
+• Open Dart: Ctrl+Shift+K (Windows/Linux) or Cmd+Shift+K (macOS) — or click the toolbar icon.
+• Filter & switch: Type to filter, then press Enter.
+• More actions: Ctrl+K / Cmd+K
+• Quick tab actions: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+W (close)
+• Customize shortcut: chrome://extensions/shortcuts
 
-Privacy:
-Dart collects zero data. No tracking, no analytics, no accounts, and nothing is sent to any server. Your open tab titles and URLs are only read locally while the palette is open.
+PRIVACY FIRST
+Dart collects zero data. No tracking, no analytics, no accounts, and nothing is ever sent to a server. Your tab titles and URLs are only read locally while the palette is open.
 
-Permissions:
-- Read your browsing activity (tabs) - Needed to list your open tabs and run the actions you pick (switch, pin, mute, close, sleep).
-- Active tab access - Only used when you press the shortcut or click the toolbar icon so Dart can open on the page you're viewing.
+WHY THESE PERMISSIONS?
+• Tabs — Needed to list your open tabs and run the actions you trigger (switch, pin, mute, close, sleep).
+• Active tab — Used only when you open Dart so the overlay can appear on the page you're viewing.
 
-Support:
-Bugs or ideas? Open an issue at https://github.com/juansemprun/command-palette-chrome-extension/issues or email juansemprun.dev@gmail.com.
+SUPPORT
+Found a bug or have an idea?
+• GitHub: https://github.com/juansemprun/command-palette-chrome-extension/issues
+• Email: juansemprun.dev@gmail.com
 
-Version 1.1.0 - Added the floating pinned tabs dock with crisp motion and native shortcut hints.
+WHAT'S NEW IN v1.1.0
+• Added a floating pinned tabs dock with smooth motion and native shortcut hints.
 
 **Category** [REQUIRED]
 Productivity
