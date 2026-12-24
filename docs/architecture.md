@@ -67,7 +67,7 @@ Rather than maintaining separate codebases for the in-page overlay and the restr
 | **In-Page Overlay** | `content/overlay.js` | Shadow DOM `.cp-backdrop` | `'overlay'` | `closeOverlay()` |
 | **Fallback Popup** | `popup/popup.js` | `popup.html` `#app` | `'popup'` | `window.close()` |
 
-Every feature—fuzzy search + match highlighting, smart section ordering, direct `Alt+S/W/P/M` shortcuts, the `Ctrl+K` / `Cmd+K` Raycast-style Action Panel, and footer toast feedback—works identically in both mounts.
+Every feature—fuzzy search + match highlighting, smart section ordering, direct `Alt+S/W/P/M/C` & `Alt+Shift+D` shortcuts, the `Ctrl+K` / `Cmd+K` Raycast-style Action Panel, and footer toast feedback—works identically in both mounts.
 
 ### Privileged browser APIs via message passing
 

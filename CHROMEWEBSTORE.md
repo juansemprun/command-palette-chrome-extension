@@ -27,7 +27,7 @@ SHORTCUTS
 • Open Dart: Ctrl+Shift+K (Windows/Linux) or Cmd+Shift+K (macOS) — or click the toolbar icon.
 • Filter & switch: Type to filter, then press Enter.
 • More actions: Ctrl+K / Cmd+K
-• Quick tab actions: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+W (close)
+• Quick tab actions: Alt+S (sleep), Alt+P (pin), Alt+M (mute), Alt+C (copy URL), Alt+Shift+D (duplicate), Alt+W (close)
 • Customize shortcut: chrome://extensions/shortcuts
 
 PRIVACY FIRST

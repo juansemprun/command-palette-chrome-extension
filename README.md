@@ -119,6 +119,8 @@ git clone https://github.com/juansemprun/dart-command-palette.git
 | `Alt+W` (`⌥+W`) | Close highlighted tab |
 | `Alt+P` (`⌥+P`) | Pin / Unpin highlighted tab |
 | `Alt+M` (`⌥+M`) | Mute / Unmute highlighted tab |
+| `Alt+C` (`⌥+C`) | Copy highlighted tab URL |
+| `Alt+Shift+D` (`⌥+⇧+D`) | Duplicate highlighted tab |
 | `Esc` | Close Action Panel, exit dock focus, or close palette |
 
 ---

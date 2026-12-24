@@ -1284,12 +1284,14 @@
             id: 'duplicate',
             label: 'Duplicate Tab',
             icon: 'duplicate',
+            shortcut: [ALT_KEY, '⇧', 'D'],
             run: () => this._executeTabAction('DUPLICATE_TAB', tab)
           },
           {
             id: 'copy-url',
             label: 'Copy Tab URL',
             icon: 'copy',
+            shortcut: [ALT_KEY, 'C'],
             run: () => this._copyUrl(tab.url)
           },
           {
@@ -1627,30 +1629,43 @@
         return;
       }
 
-      // Complementary Tab Shortcuts (Alt+W, Alt+S, Alt+P, Alt+M)
+      // Complementary Tab Shortcuts (Alt+W, Alt+S, Alt+P, Alt+M, Alt+C, Alt+Shift+D)
       if (e.altKey && !mod) {
         const code = e.code;
         const item = this._getSelectedItem();
         if (item?.kind === 'tab') {
-          if (code === 'KeyW') {
+          if (!e.shiftKey) {
+            if (code === 'KeyW') {
+              e.preventDefault();
+              const row = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
+              this._executeTabAction('CLOSE_TAB', item.tab, row);
+              return;
+            }
+            if (code === 'KeyS') {
+              e.preventDefault();
+              this._executeTabAction('SLEEP_TAB', item.tab);
+              return;
+            }
+            if (code === 'KeyP') {
+              e.preventDefault();
+              this._executeTabAction('TOGGLE_PIN', item.tab);
+              return;
+            }
+            if (code === 'KeyM') {
+              e.preventDefault();
+              this._executeTabAction('TOGGLE_MUTE', item.tab);
+              return;
+            }
+            if (code === 'KeyC') {
+              e.preventDefault();
+              if (e.repeat) return;
+              this._copyUrl(item.tab.url);
+              return;
+            }
+          } else if (code === 'KeyD') {
             e.preventDefault();
-            const row = this.dom.list.querySelector(`.cp-item[data-index="${this.selectedIndex}"]`);
-            this._executeTabAction('CLOSE_TAB', item.tab, row);
-            return;
-          }
-          if (code === 'KeyS') {
-            e.preventDefault();
-            this._executeTabAction('SLEEP_TAB', item.tab);
-            return;
-          }
-          if (code === 'KeyP') {
-            e.preventDefault();
-            this._executeTabAction('TOGGLE_PIN', item.tab);
-            return;
-          }
-          if (code === 'KeyM') {
-            e.preventDefault();
-            this._executeTabAction('TOGGLE_MUTE', item.tab);
+            if (e.repeat) return;
+            this._executeTabAction('DUPLICATE_TAB', item.tab);
             return;
           }
         }
