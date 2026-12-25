@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Dart - Command Palette
 
-> Last Updated: 2026-12-23
+> Last Updated: 2026-12-25
 
 ## Store Listing
 
@@ -42,8 +42,9 @@ Found a bug or have an idea?
 • GitHub: https://github.com/juansemprun/dart-command-palette/issues
 • Email: juansemprun.dev@gmail.com
 
-WHAT'S NEW IN v1.1.0
-• Added a floating pinned tabs dock with smooth motion and native shortcut hints.
+WHAT'S NEW IN v1.2.0
+• Added a floating pinned tabs dock (up to 8 tabs) with smooth motion and native shortcut hints.
+• Added Alt+C (copy URL) and Alt+Shift+D (duplicate tab) keyboard shortcuts across the list and pinned dock.
 
 **Category** [REQUIRED]
 Productivity
@@ -123,7 +124,8 @@ https://juansemprun.github.io/dart-command-palette/
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.1.0 | 2026-12-23 | Added floating pinned tabs dock (up to 8 pinned tabs) with keyboard navigation, crisp motion, native shortcut hints, and updated fallback window height (`556px`). | Draft |
+| 1.2.0 | 2026-12-25 | Added `Alt+C` (copy URL) and `Alt+Shift+D` (duplicate tab) shortcuts across the main list and Pinned Tabs Dock; guarded existing `Alt` shortcuts against `Shift` collisions and key-repeat duplicates. | Draft |
+| 1.1.0 | 2026-12-23 | Added floating pinned tabs dock (up to 8 pinned tabs) with keyboard navigation, crisp motion, native shortcut hints, and updated fallback window height (`556px`). | Superseded by 1.2.0 |
 | 1.0.0 | 2026-12-22 | Initial Chrome Web Store release ("Dart - Command Palette") with Hummingbird icon, fuzzy tab search, Action Panel, native tab sleep, quick URL/search navigation, and auto Dark/Light themes. | Released |
 
 ## Review Notes

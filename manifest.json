@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dart - Command Palette",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Keyboard-first command palette to fuzzy-search, switch, pin, mute, close, and sleep browser tabs instantly.",
   "permissions": [
     "tabs",
